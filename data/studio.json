@@ -1,0 +1,187 @@
+{
+  "studio": {
+    "name": "HAUNTOR WORKS",
+    "subLabel": "/Dev. Space",
+    "legalLabel": "HAUNTOR WORKS · /Dev. Space",
+    "tagline": "Independent Software Studio & Digital Products",
+    "founderName": "Yash Suthar",
+    "founderRole": "Founder & Maker",
+    "location": "",
+    "availabilityStatus": "Open to select engineering collaborations & custom software inquiries",
+    "profilePhoto": "assets/images/profile-avatar.jpg",
+    "heroHeadline": "Building Digital Experiences. Creating Software That Matters.",
+    "heroSubheadline": "An independent software development studio focused on building useful applications.",
+    "aboutPreviewText": "Just an IT developer passionate about building things that matter. Exploring code, creating applications, and experimenting with technology. Always curious.",
+    "copyrightYear": "2026"
+  },
+  "contact": {
+    "email": "studio-placeholder@example.com",
+    "github": "https://github.com/HAUNTOR-007",
+    "linkedin": "https://www.linkedin.com/in/yash-suthar-178476363/",
+    "xTwitter": "https://x.com/your-handle",
+    "youtube": "",
+    "contactFormUrl": "",
+    "collaborationNote": "Available for independent software architecture, desktop/mobile application development, UI/UX systems, and technical consultation."
+  },
+  "feedback": {
+    "reviewGoogleFormUrl": "",
+    "reviewFormProductField": "",
+    "issueGoogleFormUrl": "",
+    "issueFormProductField": "",
+    "issueFormCategoryField": "",
+    "issueEmailRecipient": "support-placeholder@example.com"
+  },
+  "about": {
+    "heroSubtitle": "Independent Software Studio & Digital Products — Crafting fast, dependable software with architectural clarity.",
+    "intro": "Just an IT developer passionate about building things that matter. Exploring code, creating applications, and experimenting with technology. Always curious.",
+    "background": "",
+    "journey": "",
+    "specializations": [
+      "Full-Stack Web Engineering",
+      "Desktop & Windows Tooling",
+      "Native Android Applications"
+    ],
+    "focusAreas": [
+      "Custom Software Systems",
+      "Developer Productivity Tools",
+      "Minimalist UI/UX Design"
+    ],
+    "interests": [
+      "Desktop & Cross-Platform Application Architecture",
+      "Developer Productivity & Workflow Automation",
+      "Minimalist Dark-Mode Interface Systems",
+      "Web Performance & Zero-Dependency Engineering"
+    ],
+    "vision": "[Editable Placeholder] My vision is to build calm, dependable, fast software products that respect user privacy, run smoothly on everyday hardware, and stay maintainable over time.",
+    "philosophy": [
+      {
+        "icon": "target",
+        "title": "Purposeful Simplicity",
+        "description": "Interfaces stripped of clutter so users reach core functionality immediately without distraction."
+      },
+      {
+        "icon": "award",
+        "title": "Hardware Respect",
+        "description": "Low memory overhead, hardware-accelerated transitions, and clean code free from bloated runtime layers."
+      },
+      {
+        "icon": "globe",
+        "title": "Transparent Distribution",
+        "description": "Honest version history, verifiable file hashes, clear system requirements, and direct access to releases."
+      }
+    ],
+    "story": [
+      "HAUNTOR WORKS was founded on a straightforward goal: make focused, dependable software tools accessible without unnecessary bloat, dark patterns, or restrictive lock-in.",
+      "[Editable Placeholder] What started as personal desktop and workflow utilities has grown into an independent software studio delivering Windows, Android, and web applications.",
+      "Technology should empower rather than complicate. Every release prioritizes clean architecture, transparent SHA-256 verification, and responsive ergonomics.",
+      "Today, the studio continues refining cross-platform utilities, developer tools, and custom software solutions built for speed and long-term maintainability."
+    ],
+    "mission": "To empower users, creators, and developers with calm, fast, and reliable software solutions that respect privacy, run smoothly on everyday hardware, and keep thoughtful engineering accessible to everyone.",
+    "education": [
+      {
+        "degree": "[Degree / Qualification — Editable Placeholder]",
+        "institution": "[University or Institution Name]",
+        "period": "[Start Year – End Year]",
+        "details": "[Specialization, key subjects, or notable academic projects]"
+      }
+    ],
+    "achievements": [
+      {
+        "title": "[Notable Milestone or Certification — Editable Placeholder]",
+        "issuer": "[Issuing Organization or Program]",
+        "year": "[Year]",
+        "description": "[Concise summary of the accomplishment or recognized release]"
+      }
+    ]
+  },
+  "services": [
+    {
+      "id": "custom-software",
+      "title": "Custom Software Development",
+      "icon": "layers",
+      "description": "Tailored standalone software systems engineered around clear specifications, reliability, and long-term maintainability.",
+      "capabilities": [
+        "Requirements scoping & modular architecture",
+        "Cross-platform logic & file processing workflows",
+        "Clean documentation & maintainable handoff"
+      ]
+    },
+    {
+      "id": "website-development",
+      "title": "Website Development",
+      "icon": "globe",
+      "description": "Fast, responsive, static-first websites and web platforms engineered with clean semantic markup and modern CSS.",
+      "capabilities": [
+        "Static & Git-backed publishing architectures",
+        "Core Web Vitals & asset optimization",
+        "Accessible, SEO-structured page systems"
+      ]
+    },
+    {
+      "id": "android-development",
+      "title": "Android Application Development",
+      "icon": "smartphone",
+      "description": "Focused native Android applications built with Kotlin and Java, emphasizing smooth navigation and battery-conscious behavior.",
+      "capabilities": [
+        "Kotlin & Java application architecture",
+        "Responsive multi-screen mobile layouts",
+        "Signed APK packaging & release preparation"
+      ]
+    },
+    {
+      "id": "desktop-development",
+      "title": "Desktop Application Development",
+      "icon": "monitor",
+      "description": "Native-feeling desktop tools and productivity utilities designed for Windows workflows and local file operations.",
+      "capabilities": [
+        "Windows installer & portable archive builds",
+        "Offline-first data handling & local storage",
+        "Keyboard-friendly utility ergonomics"
+      ]
+    },
+    {
+      "id": "database-solutions",
+      "title": "Database-Based Software Solutions",
+      "icon": "database",
+      "description": "Structured relational and embedded data models designed for software products that require reliable querying and integrity.",
+      "capabilities": [
+        "Schema design & query optimization",
+        "Local SQLite & client-server data modeling",
+        "Structured import, export & backup pipelines"
+      ]
+    },
+    {
+      "id": "ui-ux-design",
+      "title": "UI/UX Design",
+      "icon": "compass",
+      "description": "Minimalist, dark-first interface systems balancing visual restraint, typographic hierarchy, and intuitive task flows.",
+      "capabilities": [
+        "Design systems & component specifications",
+        "Interactive prototypes & usability refinement",
+        "Accessible contrast & responsive breakpoints"
+      ]
+    },
+    {
+      "id": "software-optimization",
+      "title": "Software Optimization",
+      "icon": "zap",
+      "description": "Auditing existing web and application codebases to eliminate layout shifts, redundant scripts, and startup bottlenecks.",
+      "capabilities": [
+        "DOM, asset & render-path profiling",
+        "Payload minification & lazy loading",
+        "Memory & animation frame tuning"
+      ]
+    },
+    {
+      "id": "technical-consultation",
+      "title": "Technical Consultation",
+      "icon": "terminal",
+      "description": "Practical guidance on technology selection, static publishing workflows, architecture simplification, and release tooling.",
+      "capabilities": [
+        "Stack evaluation & dependency reduction",
+        "Git-based release & hosting pipelines",
+        "Code review & maintainability audits"
+      ]
+    }
+  ]
+}

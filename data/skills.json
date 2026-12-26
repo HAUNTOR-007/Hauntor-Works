@@ -1,0 +1,42 @@
+{
+  "categories": [
+    "Programming Languages",
+    "Development Tools",
+    "Technologies"
+  ],
+  "groups": [
+    {
+      "category": "Programming Languages",
+      "description": "Core languages used across web interfaces, Android builds, scripting, and desktop tooling. Add or adjust levels via data/skills.json or Studio CMS.",
+      "items": [
+        { "name": "HTML5", "focus": "Core Stack", "note": "Semantic markup & accessible structure" },
+        { "name": "CSS3", "focus": "Core Stack", "note": "Modern layout grids, custom properties & motion" },
+        { "name": "JavaScript", "focus": "Core Stack", "note": "Vanilla ES modules, DOM state & Web APIs" },
+        { "name": "Java", "focus": "Working Knowledge", "note": "Object-oriented software & Android foundations" },
+        { "name": "Python", "focus": "Working Knowledge", "note": "Automation scripts, data tooling & utilities" },
+        { "name": "Kotlin", "focus": "Developing Focus", "note": "Modern Android application development" }
+      ]
+    },
+    {
+      "category": "Development Tools",
+      "description": "Primary editors, version control platforms, and 3D/visual authoring utilities.",
+      "items": [
+        { "name": "VS Code", "focus": "Daily Environment", "note": "Primary workspace for web, JS & static tooling" },
+        { "name": "Android Studio", "focus": "Mobile IDE", "note": "Android SDK, emulator testing & APK builds" },
+        { "name": "GitHub", "focus": "Version & Releases", "note": "Git workflows, CI/CD & binary release hosting" },
+        { "name": "Blender", "focus": "Visual Tooling", "note": "3D modeling, product mockups & visual assets" }
+      ]
+    },
+    {
+      "category": "Technologies",
+      "description": "Applied software disciplines spanning interface engineering, storage design, and quality verification.",
+      "items": [
+        { "name": "Frontend Development", "focus": "Primary Discipline", "note": "Responsive static sites & performance tuning" },
+        { "name": "Database Management", "focus": "Applied Knowledge", "note": "Relational schemas, SQL & structured storage" },
+        { "name": "Application Development", "focus": "Primary Discipline", "note": "End-to-end packaging from concept to release" },
+        { "name": "Software Testing", "focus": "Quality Practice", "note": "Functional QA, edge-case validation & regression checks" },
+        { "name": "UI/UX Design", "focus": "Primary Discipline", "note": "Dark-mode design systems & user flow clarity" }
+      ]
+    }
+  ]
+}

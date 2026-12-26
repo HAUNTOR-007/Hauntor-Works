@@ -1,0 +1,25 @@
+{
+  "projects": [
+    {
+      "id": "zoryxa",
+      "name": "Zoryxa — 4K & HD Dark Wallpapers",
+      "description": "Curated 4K and HD dark wallpapers web platform supporting 16:9 / 16:10 desktop landscapes and 9:16 AMOLED portrait displays across Cars, Abstract, Nature, City, Minimal, and Mechanical categories with Data Saver controls.",
+      "category": "Web Application",
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "Vercel"
+      ],
+      "status": "Completed",
+      "featured": true,
+      "isTemplatePlaceholder": false,
+      "thumbnail": "assets/screenshots/zoryxa-preview.png",
+      "screenshots": [
+        "assets/screenshots/zoryxa-preview.png"
+      ],
+      "githubUrl": "",
+      "liveDemoUrl": "https://zoryxa.vercel.app"
+    }
+  ]
+}

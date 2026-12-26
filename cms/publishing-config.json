@@ -1,0 +1,23 @@
+{
+  "github": {
+    "owner": "HAUNTOR-007",
+    "repo": "Hauntor-Works",
+    "branch": "main",
+    "productsFile": "data/products.json",
+    "projectsFile": "data/projects.json",
+    "skillsFile": "data/skills.json",
+    "reviewsFile": "data/reviews.json",
+    "studioFile": "data/studio.json"
+  },
+  "publishing": {
+    "allowedBinaryExtensions": [".exe", ".msi", ".apk", ".zip", ".pdf", ".doc", ".docx", ".txt", ".md"],
+    "allowedDocumentExtensions": [".pdf", ".doc", ".docx", ".txt", ".md"],
+    "allowedImageExtensions": [".png", ".jpg", ".jpeg", ".webp", ".svg"],
+    "maxInlineRepoAssetBytes": 5242880,
+    "assetsAppsDir": "assets/apps",
+    "assetsDocumentsDir": "assets/documents",
+    "assetsLogoDir": "assets/products",
+    "assetsScreenshotsDir": "assets/screenshots",
+    "releaseTagPrefix": "v"
+  }
+}

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="site-root" content="..">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Publishing Studio (Zoryxa Workflow) — HAUNTOR WORKS</title>
+  <meta name="theme-color" content="#050505">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/app.min.css">
+  <link rel="stylesheet" href="cms.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to studio workspace</a>
+  <div class="studio-backdrop" aria-hidden="true"></div>
+  <div class="studio-grid-overlay" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="../index.html">
+        <img class="brand-mark" src="../assets/icons/favicon.svg" alt="" width="32" height="32">
+        <span class="brand-lockup">
+          <span class="brand-lockup__title">HAUNTOR WORKS</span>
+          <span class="brand-lockup__sub">/Dev. Space · Studio CMS</span>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn--secondary btn--sm" href="../pages/products.html">View Public Catalog</a>
+        <a class="btn btn--ghost btn--sm" href="decap.html">Decap Git CMS</a>
+        <button id="cms-lock-btn" type="button" class="btn btn--ghost btn--sm" style="display:none;">Lock / Disconnect</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="cms-shell">
+    <div class="container">
+      <!-- Auth / Connection Gate -->
+      <section id="cms-auth-gate" class="glass-panel cms-panel">
+        <div class="section-eyebrow">Protected Git-Backed Publishing</div>
+        <h1 class="section-title" style="font-size:1.85rem;margin-bottom:0.5rem;">Zoryxa-Style App Publishing Studio</h1>
+        <p style="color:var(--text-secondary);max-width:66ch;margin:0 0 1.5rem;">
+          Publish applications, screenshots, and binary releases (<code>.exe</code>, <code>.msi</code>, <code>.apk</code>, <code>.zip</code>, <code>.pdf</code>) directly to your static JSON repository without a database or hardcoded credentials.
+        </p>
+
+        <div class="grid-2">
+          <!-- Mode 1: GitHub API + GitHub Releases -->
+          <article class="surface-card" style="padding:1.35rem;">
+            <div class="section-eyebrow">Production / Live Deployment</div>
+            <h2 style="margin:0 0 0.5rem;font-family:var(--font-display);font-size:1.2rem;">Connect GitHub Repository</h2>
+            <p style="margin:0 0 1rem;font-size:0.88rem;color:var(--text-secondary);">
+              Verifies repository push permissions directly against GitHub API, commits <code>data/*.json</code> &amp; images atomically, and uploads binaries to GitHub Releases. Your token stays in session memory only.
+            </p>
+            <form id="github-connect-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="gh-owner">GitHub Username / Org</label>
+                <input id="gh-owner" class="input-control" type="text" required placeholder="your-github-username">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="gh-repo">Repository Name</label>
+                <input id="gh-repo" class="input-control" type="text" required placeholder="your-studio-repo">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="gh-branch">Target Branch</label>
+                <input id="gh-branch" class="input-control" type="text" value="main" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="gh-token">Fine-Grained PAT (Session Only)</label>
+                <input id="gh-token" class="input-control" type="password" autocomplete="off" required placeholder="github_pat_...">
+              </div>
+              <div class="form-field form-field--full">
+                <button type="submit" class="btn btn--primary" id="gh-connect-submit">Verify &amp; Unlock GitHub Publisher</button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Mode 2: Local Repository Folder Sync -->
+          <article class="surface-card" style="padding:1.35rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+            <div>
+              <div class="section-eyebrow">Local Workspace Mode</div>
+              <h2 style="margin:0 0 0.5rem;font-family:var(--font-display);font-size:1.2rem;">Connect Local Repository Folder</h2>
+              <p style="margin:0 0 1rem;font-size:0.88rem;color:var(--text-secondary);">
+                Select your local studio folder via OS File System permissions to read and write real <code>data/*.json</code> and <code>assets/</code> files directly on disk, then push via Git.
+              </p>
+              <div class="notice-banner" style="font-size:0.82rem;">
+                <div>Uses browser-enforced <code>showDirectoryPicker()</code> permission. Works in Chromium browsers (Edge, Chrome, Brave) on localhost or HTTPS.</div>
+              </div>
+            </div>
+            <div style="display:grid;gap:0.75rem;">
+              <button type="button" id="local-folder-connect-btn" class="btn btn--secondary">Select Local Project Folder</button>
+              <a class="btn btn--ghost btn--sm" href="decap.html">Or Launch Netlify Git Gateway / Decap CMS →</a>
+            </div>
+          </article>
+        </div>
+
+        <div id="cms-auth-status" class="notice-banner" style="display:none;margin-top:1rem;" role="alert"></div>
+      </section>
+
+      <!-- Authenticated Studio Workspace -->
+      <section id="cms-workspace" style="display:none;">
+        <div class="glass-panel cms-topbar">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:0.25rem;">Studio Workspace Active</div>
+            <div id="cms-connection-label" class="mono" style="font-size:0.9rem;">Connected</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
+            <span id="cms-mode-indicator" class="cms-mode-badge">Mode</span>
+            <button type="button" id="cms-new-app-btn" class="btn btn--primary btn--sm">+ Add New App</button>
+          </div>
+        </div>
+
+        <!-- Primary Workspace Tabs -->
+        <div class="cms-tabs" role="tablist" aria-label="Studio Sections">
+          <button type="button" class="chip-btn is-active" data-cms-tab="apps" role="tab" aria-selected="true">Published Apps</button>
+          <button type="button" class="chip-btn" data-cms-tab="wizard" role="tab" aria-selected="false">App Publisher Wizard</button>
+          <button type="button" class="chip-btn" data-cms-tab="projects" role="tab" aria-selected="false">Projects</button>
+          <button type="button" class="chip-btn" data-cms-tab="reviews" role="tab" aria-selected="false">Reviews</button>
+          <button type="button" class="chip-btn" data-cms-tab="skills" role="tab" aria-selected="false">Skills &amp; Profile</button>
+        </div>
+
+        <!-- TAB 1: Published Applications Management -->
+        <div id="tab-apps" class="surface-card cms-panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+            <div>
+              <h2 style="margin:0;font-family:var(--font-display);font-size:1.35rem;">Manage Published Applications</h2>
+              <p style="margin:0.25rem 0 0;font-size:0.86rem;color:var(--text-secondary);">Edit details, swap download URLs/binaries, toggle featured status, update availability, or remove apps.</p>
+            </div>
+            <input id="cms-app-search" type="search" class="input-control" style="max-width:260px;" placeholder="Filter apps...">
+          </div>
+          <div class="cms-table-wrap">
+            <table class="cms-table">
+              <thead>
+                <tr>
+                  <th>Application</th>
+                  <th>Category</th>
+                  <th>Version</th>
+                  <th>Status</th>
+                  <th>Featured</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="cms-apps-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: 5-Step Zoryxa App Publishing Wizard -->
+        <div id="tab-wizard" style="display:none;">
+          <div class="cms-stepper" role="tablist" aria-label="Publishing Steps">
+            <button type="button" class="cms-step-btn is-active" data-step="1"><span class="cms-step-num">1</span><span><strong>Enter Details</strong><br><small style="color:var(--text-accessible-dim)">Info, OS &amp; specs</small></span></button>
+            <button type="button" class="cms-step-btn" data-step="2"><span class="cms-step-num">2</span><span><strong>Logo &amp; Media</strong><br><small style="color:var(--text-accessible-dim)">Icons &amp; screenshots</small></span></button>
+            <button type="button" class="cms-step-btn" data-step="3"><span class="cms-step-num">3</span><span><strong>Download File</strong><br><small style="color:var(--text-accessible-dim)">Binary or URL</small></span></button>
+            <button type="button" class="cms-step-btn" data-step="4"><span class="cms-step-num">4</span><span><strong>Preview</strong><br><small style="color:var(--text-accessible-dim)">Verify layout</small></span></button>
+            <button type="button" class="cms-step-btn" data-step="5"><span class="cms-step-num">5</span><span><strong>Publish</strong><br><small style="color:var(--text-accessible-dim)">Commit &amp; deploy</small></span></button>
+          </div>
+
+          <div class="surface-card cms-panel">
+            <!-- Step 1 -->
+            <div id="wizard-step-1" class="wizard-pane">
+              <h2 id="wizard-heading" style="margin:0 0 1.25rem;font-family:var(--font-display);font-size:1.35rem;">Step 1: Application Details</h2>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="app-name">Application Name *</label>
+                  <input id="app-name" class="input-control" type="text" required placeholder="e.g., Nova Archive Manager">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-id">Application Slug ID *</label>
+                  <input id="app-id" class="input-control mono" type="text" required placeholder="nova-archive-manager">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-category">Product Category *</label>
+                  <select id="app-category" class="select-control">
+                    <option value="Windows Applications">Windows Applications</option>
+                    <option value="Android Applications">Android Applications</option>
+                    <option value="Web Applications">Web Applications</option>
+                    <option value="Desktop Software">Desktop Software</option>
+                    <option value="Developer Tools">Developer Tools</option>
+                    <option value="Utilities">Utilities</option>
+                    <option value="Other Digital Products">Other Digital Products</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-status">Application Status *</label>
+                  <select id="app-status" class="select-control">
+                    <option value="available">Available</option>
+                    <option value="beta">Beta</option>
+                    <option value="coming-soon">Coming Soon</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-version">Version Number *</label>
+                  <input id="app-version" class="input-control mono" type="text" value="1.0.0" required placeholder="1.0.0">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-release-date">Release Date *</label>
+                  <input id="app-release-date" class="input-control mono" type="date" required>
+                </div>
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="app-short-desc">Short Description *</label>
+                  <input id="app-short-desc" class="input-control" type="text" maxlength="180" required placeholder="Concise summary displayed on product cards">
+                </div>
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="app-full-desc">Full Description *</label>
+                  <textarea id="app-full-desc" class="textarea-control" rows="4" required placeholder="Detailed overview of application purpose, workflow, and benefits"></textarea>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <span class="form-label">Supported Operating Systems</span>
+                  <div class="cms-checkbox-grid" id="os-checkboxes">
+                    <label class="cms-checkbox-pill"><input type="checkbox" value="Windows 10 (64-bit)"> Windows 10 (64-bit)</label>
+                    <label class="cms-checkbox-pill"><input type="checkbox" value="Windows 11"> Windows 11</label>
+                    <label class="cms-checkbox-pill"><input type="checkbox" value="Android 10+"> Android 10+</label>
+                    <label class="cms-checkbox-pill"><input type="checkbox" value="Android 13+"> Android 13+</label>
+                    <label class="cms-checkbox-pill"><input type="checkbox" value="macOS"> macOS</label>
+                    <label class="cms-checkbox-pill"><input type="checkbox" value="Linux"> Linux</label>
+                    <label class="cms-checkbox-pill"><input type="checkbox" value="Web / Cross-Platform"> Web / Cross-Platform</label>
+                  </div>
+                  <input id="app-custom-os" class="input-control" type="text" style="margin-top:0.5rem;" placeholder="Optional additional OS (comma-separated)">
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="app-features">Main Features (one per line: <code>Feature Title | Description</code>)</label>
+                  <textarea id="app-features" class="textarea-control" rows="3" placeholder="Offline Privacy | Runs completely locally without network dependencies&#10;Fast Indexing | Processes large directories smoothly"></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="app-req-min">Minimum System Requirements (one per line)</label>
+                  <textarea id="app-req-min" class="textarea-control" rows="3" placeholder="OS: Windows 10 (64-bit)&#10;RAM: 4 GB&#10;Storage: 100 MB"></textarea>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-req-rec">Recommended System Requirements (one per line)</label>
+                  <textarea id="app-req-rec" class="textarea-control" rows="3" placeholder="OS: Windows 11&#10;RAM: 8 GB"></textarea>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="app-install">Installation Instructions (one step per line)</label>
+                  <textarea id="app-install" class="textarea-control" rows="3" placeholder="Download the release installer or archive.&#10;Verify SHA-256 checksum if needed.&#10;Run setup and launch the app."></textarea>
+                </div>
+
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="app-changelog">Release Notes / Changelog for Current Version (one per line)</label>
+                  <textarea id="app-changelog" class="textarea-control" rows="2" placeholder="Initial public release."></textarea>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="app-github">GitHub URL (Optional)</label>
+                  <input id="app-github" class="input-control" type="url" placeholder="https://github.com/username/repo">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-docs">Documentation URL / File Path (Optional)</label>
+                  <input id="app-docs" class="input-control" type="text" placeholder="assets/documents/guide.pdf or https://docs.example.com">
+                </div>
+
+                <div class="form-field form-field--full">
+                  <div class="cms-checkbox-grid">
+                    <label class="cms-checkbox-pill"><input id="app-featured" type="checkbox"> Feature on Home &amp; Products Spotlight</label>
+                    <label class="cms-checkbox-pill"><input id="app-new-release" type="checkbox" checked> Mark in New Releases</label>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:1.5rem;">
+                <button type="button" class="btn btn--primary" data-goto-step="2">Next: Logo &amp; Screenshots →</button>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="wizard-step-2" class="wizard-pane" style="display:none;">
+              <h2 style="margin:0 0 1.25rem;font-family:var(--font-display);font-size:1.35rem;">Step 2: Application Logo, Thumbnail &amp; Screenshots</h2>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="form-label" for="app-logo-file">Upload Application Logo (PNG, JPG, WEBP, SVG)</label>
+                  <input id="app-logo-file" class="input-control" type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+                  <label class="form-label" for="app-logo-url" style="margin-top:0.5rem;">Or Logo Path / URL</label>
+                  <input id="app-logo-url" class="input-control" type="text" placeholder="assets/products/my-app-logo.svg">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-thumb-file">Upload Thumbnail Image (16:9 recommended)</label>
+                  <input id="app-thumb-file" class="input-control" type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+                  <label class="form-label" for="app-thumb-url" style="margin-top:0.5rem;">Or Thumbnail Path / URL</label>
+                  <input id="app-thumb-url" class="input-control" type="text" placeholder="assets/screenshots/my-app-cover.png">
+                </div>
+              </div>
+
+              <div style="margin-top:1.5rem;">
+                <label class="form-label" for="app-screenshots-file">Add Product Screenshots (Multi-select supported)</label>
+                <div id="screenshots-dropzone" class="cms-dropzone" style="margin-top:0.5rem;">
+                  <p style="margin:0 0 0.75rem;color:var(--text-secondary);">Drop screenshot images here or browse files (<code>.png</code>, <code>.jpg</code>, <code>.webp</code>, <code>.svg</code>)</p>
+                  <input id="app-screenshots-file" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" multiple>
+                </div>
+                <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+                  <input id="app-screenshot-add-url" class="input-control" type="text" placeholder="Or paste an external screenshot URL / repo path">
+                  <button type="button" id="add-screenshot-url-btn" class="btn btn--secondary btn--sm">Add URL</button>
+                </div>
+                <div id="staged-screenshots-list" class="cms-shot-list"></div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;margin-top:1.5rem;">
+                <button type="button" class="btn btn--secondary" data-goto-step="1">← Back</button>
+                <button type="button" class="btn btn--primary" data-goto-step="3">Next: Download Binary →</button>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="wizard-step-3" class="wizard-pane" style="display:none;">
+              <h2 style="margin:0 0 1.25rem;font-family:var(--font-display);font-size:1.35rem;">Step 3: Application File &amp; Download Distribution</h2>
+              <p style="color:var(--text-secondary);font-size:0.9rem;margin:0 0 1.25rem;">
+                Upload an <code>.exe</code>, <code>.msi</code>, <code>.apk</code>, <code>.zip</code>, or <code>.pdf</code> binary to publish via GitHub Releases (or local folder), or enter a direct verified download URL. File size and SHA-256 digest are calculated automatically when selecting a file.
+              </p>
+
+              <div id="binary-dropzone" class="cms-dropzone">
+                <p style="margin:0 0 0.75rem;color:var(--text-primary);font-weight:500;">Select App Package (.exe, .msi, .apk, .zip) or Document (.pdf, .docx, .txt, .md)</p>
+                <input id="app-binary-file" type="file" accept=".exe,.msi,.apk,.zip,.pdf,.doc,.docx,.txt,.md">
+                <div id="binary-staged-info" class="mono" style="margin-top:0.85rem;font-size:0.82rem;color:var(--accent);"></div>
+              </div>
+
+              <div class="form-grid" style="margin-top:1.25rem;">
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="app-download-url">Direct Download URL or Folder Path (assets/apps/... or assets/documents/...)</label>
+                  <input id="app-download-url" class="input-control" type="text" placeholder="assets/apps/my-app.apk or https://github.com/user/repo/releases/download/v1.0.0/app.apk">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-file-size">File Size</label>
+                  <input id="app-file-size" class="input-control mono" type="text" placeholder="e.g., 24.6 MB">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="app-file-format">File Format</label>
+                  <select id="app-file-format" class="select-control">
+                    <option value="EXE">EXE</option>
+                    <option value="MSI">MSI</option>
+                    <option value="APK">APK</option>
+                    <option value="ZIP">ZIP</option>
+                    <option value="PDF">PDF</option>
+                    <option value="DOCX">DOCX</option>
+                    <option value="DOC">DOC</option>
+                    <option value="TXT">TXT</option>
+                    <option value="MD">MD</option>
+                    <option value="WEB">WEB</option>
+                  </select>
+                </div>
+                <div class="form-field form-field--full">
+                  <label class="form-label" for="app-sha256">SHA-256 Checksum (Auto-computed for uploaded files)</label>
+                  <input id="app-sha256" class="input-control mono" type="text" placeholder="Optional SHA-256 verification digest">
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;margin-top:1.5rem;">
+                <button type="button" class="btn btn--secondary" data-goto-step="2">← Back</button>
+                <button type="button" class="btn btn--primary" data-goto-step="4">Next: Live Preview →</button>
+              </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div id="wizard-step-4" class="wizard-pane" style="display:none;">
+              <h2 style="margin:0 0 1.25rem;font-family:var(--font-display);font-size:1.35rem;">Step 4: Live Card &amp; Catalog Preview</h2>
+              <div class="grid-2" style="align-items:start;">
+                <div>
+                  <div class="section-eyebrow">Catalog Card Preview</div>
+                  <div id="wizard-card-preview" style="max-width:380px;"></div>
+                </div>
+                <div class="surface-card" style="padding:1.35rem;">
+                  <div class="section-eyebrow">Release Metadata Summary</div>
+                  <div id="wizard-detail-summary"></div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:1.5rem;">
+                <button type="button" class="btn btn--secondary" data-goto-step="3">← Back</button>
+                <button type="button" class="btn btn--primary" data-goto-step="5">Next: Review &amp; Publish →</button>
+              </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div id="wizard-step-5" class="wizard-pane" style="display:none;">
+              <h2 style="margin:0 0 0.75rem;font-family:var(--font-display);font-size:1.35rem;">Step 5: Publish Application</h2>
+              <p style="color:var(--text-secondary);margin:0 0 1.25rem;">Commits updated static catalog JSON and staged media/release artifacts directly to your connected target.</p>
+
+              <div id="wizard-publish-summary" class="notice-banner" style="margin-bottom:1.25rem;"></div>
+              <div id="wizard-publish-log" class="mono" style="display:none;padding:1rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.82rem;margin-bottom:1.25rem;white-space:pre-wrap;"></div>
+
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+                <button type="button" class="btn btn--secondary" data-goto-step="4">← Back</button>
+                <button type="button" id="wizard-publish-btn" class="btn btn--primary btn--lg">Publish to Static Platform</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Projects Zoryxa-Style Publisher -->
+        <div id="tab-projects" class="surface-card cms-panel" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+            <div>
+              <h2 id="proj-form-heading" style="margin:0;font-family:var(--font-display);font-size:1.35rem;">Add or Edit Portfolio Project</h2>
+              <p style="margin:0.25rem 0 0;font-size:0.86rem;color:var(--text-secondary);">Upload project thumbnails, screenshots, technologies, and links just like Zoryxa app publishing.</p>
+            </div>
+            <button type="button" id="proj-reset-btn" class="btn btn--secondary btn--sm">+ New Project</button>
+          </div>
+          <div class="grid-2" style="align-items:start;">
+            <form id="cms-project-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="proj-name">Project Name *</label>
+                <input id="proj-name" class="input-control" type="text" required placeholder="e.g., Pulse Telemetry CLI">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="proj-id">Project Slug ID</label>
+                <input id="proj-id" class="input-control mono" type="text" placeholder="proj-pulse-telemetry">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="proj-category">Category *</label>
+                <input id="proj-category" class="input-control" type="text" required placeholder="e.g., Web Architecture">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="proj-status">Status</label>
+                <select id="proj-status" class="select-control">
+                  <option value="Completed">Completed</option>
+                  <option value="Ongoing">Ongoing</option>
+                </select>
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="proj-tech">Technologies (comma-separated)</label>
+                <input id="proj-tech" class="input-control" type="text" placeholder="Kotlin, Android Studio, SQLite">
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="proj-desc">Description *</label>
+                <textarea id="proj-desc" class="textarea-control" rows="3" required placeholder="Summarize purpose, architecture, and key capabilities"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="proj-thumb-file">Upload Thumbnail Image</label>
+                <input id="proj-thumb-file" class="input-control" type="file" accept=".png,.jpg,.jpeg,.webp,.svg">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="proj-thumb-url">Or Thumbnail Path / URL</label>
+                <input id="proj-thumb-url" class="input-control" type="text" placeholder="assets/screenshots/project-showcase-1.svg">
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="proj-screenshots-file">Upload Project Screenshots (Multi-select)</label>
+                <input id="proj-screenshots-file" class="input-control" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" multiple>
+                <div id="proj-staged-shots" class="cms-shot-list"></div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="proj-github">GitHub URL</label>
+                <input id="proj-github" class="input-control" type="url" placeholder="https://github.com/HAUNTOR-007/project">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="proj-demo">Live Demo URL</label>
+                <input id="proj-demo" class="input-control" type="text" placeholder="Optional live URL">
+              </div>
+              <div class="form-field form-field--full">
+                <label class="cms-checkbox-pill"><input id="proj-featured" type="checkbox" checked> Show in Selected Projects</label>
+              </div>
+              <div class="form-field form-field--full">
+                <button type="submit" id="proj-publish-btn" class="btn btn--primary">Publish Project to Repository</button>
+              </div>
+            </form>
+            <div style="display:grid;gap:1rem;align-content:start;">
+              <div class="section-eyebrow" style="margin:0;">Published Projects</div>
+              <div id="cms-projects-list" style="display:grid;gap:0.75rem;align-content:start;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Manual Reviews Curator -->
+        <div id="tab-reviews" class="surface-card cms-panel" style="display:none;">
+          <h2 style="margin:0 0 0.5rem;font-family:var(--font-display);font-size:1.35rem;">Curate Public Product Reviews</h2>
+          <p style="margin:0 0 1.25rem;font-size:0.88rem;color:var(--text-secondary);">Add verified reviews received through your Google Form into <code>data/reviews.json</code> or remove template entries.</p>
+          <div class="grid-2">
+            <form id="cms-review-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="rev-product">Target Product</label>
+                <select id="rev-product" class="select-control"></select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="rev-rating">Rating (1–5)</label>
+                <select id="rev-rating" class="select-control">
+                  <option value="5">5 Stars</option>
+                  <option value="4">4 Stars</option>
+                  <option value="3">3 Stars</option>
+                  <option value="2">2 Stars</option>
+                  <option value="1">1 Star</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="rev-author">Reviewer Display Name</label>
+                <input id="rev-author" class="input-control" type="text" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="rev-date">Review Date</label>
+                <input id="rev-date" class="input-control mono" type="date" required>
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="rev-title">Review Title</label>
+                <input id="rev-title" class="input-control" type="text" required>
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="rev-body">Review Description</label>
+                <textarea id="rev-body" class="textarea-control" rows="3" required></textarea>
+              </div>
+              <div class="form-field form-field--full">
+                <button type="submit" class="btn btn--primary">Publish Review Entry</button>
+              </div>
+            </form>
+            <div id="cms-reviews-list" style="display:grid;gap:0.75rem;align-content:start;"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: Skills & Studio Profile Quick Editor -->
+        <div id="tab-skills" class="surface-card cms-panel" style="display:none;">
+          <h2 style="margin:0 0 1rem;font-family:var(--font-display);font-size:1.35rem;">Studio Identity, Forms &amp; Skills</h2>
+          <div class="grid-2">
+            <form id="cms-studio-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label class="form-label" for="st-name">Studio Name</label>
+                <input id="st-name" class="input-control" type="text" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="st-founder">Your Name</label>
+                <input id="st-founder" class="input-control" type="text" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="st-email">Public Contact Email</label>
+                <input id="st-email" class="input-control" type="email" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="st-github">GitHub Profile URL</label>
+                <input id="st-github" class="input-control" type="url">
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="st-review-form">Google Form URL — Product Reviews</label>
+                <input id="st-review-form" class="input-control" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform">
+              </div>
+              <div class="form-field form-field--full">
+                <label class="form-label" for="st-issue-form">Google Form URL — Problem Reports</label>
+                <input id="st-issue-form" class="input-control" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform">
+              </div>
+              <div class="form-field form-field--full">
+                <button type="submit" class="btn btn--primary">Save Studio Settings</button>
+              </div>
+            </form>
+
+            <form id="cms-skill-form" class="form-grid" novalidate style="align-content:start;">
+              <div class="form-field form-field--full">
+                <h3 style="margin:0;font-size:1.05rem;">Add Skill Entry (<code>data/skills.json</code>)</h3>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sk-group">Skill Category</label>
+                <select id="sk-group" class="select-control">
+                  <option value="Programming Languages">Programming Languages</option>
+                  <option value="Development Tools">Development Tools</option>
+                  <option value="Technologies">Technologies</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sk-name">Skill / Tool Name</label>
+                <input id="sk-name" class="input-control" type="text" required placeholder="e.g., TypeScript">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sk-focus">Focus Descriptor</label>
+                <input id="sk-focus" class="input-control" type="text" value="Working Knowledge" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="sk-note">Short Note</label>
+                <input id="sk-note" class="input-control" type="text" placeholder="Where/how applied">
+              </div>
+              <div class="form-field form-field--full">
+                <button type="submit" class="btn btn--secondary">Add Skill to Matrix</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/static-data.min.js" defer></script>
+  <script src="../js/core.min.js" defer></script>
+  <script src="cms.js" defer></script>
+</body>
+</html>

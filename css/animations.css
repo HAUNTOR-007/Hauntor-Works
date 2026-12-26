@@ -1,0 +1,96 @@
+/* ==========================================================================
+   GPU-FRIENDLY ANIMATIONS & REDUCED-MOTION RESPECT
+   ========================================================================== */
+
+@keyframes subtleGlowPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.studio-backdrop {
+  animation: subtleGlowPulse 14s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* Scroll Reveal (Progressive enhancement: visible by default if JS hasn't marked .reveal-ready) */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+}
+
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Page Entrance Transition */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+main {
+  animation: pageFadeIn 320ms var(--ease-out) both;
+}
+
+/* Soft Illuminated Border Hover Accent */
+.illuminated-border {
+  position: relative;
+}
+
+.illuminated-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(245, 245, 245, 0.25), rgba(41, 41, 41, 0.2), rgba(212, 212, 212, 0.14));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.illuminated-border:hover::before {
+  opacity: 1;
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .studio-backdrop,
+  main {
+    animation: none !important;
+  }
+
+  .reveal-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

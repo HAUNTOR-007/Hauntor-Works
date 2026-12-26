@@ -1,0 +1,118 @@
+# Decap CMS (Git-based CMS) Configuration
+# Ideal for Netlify deployments with Netlify Identity + Git Gateway enabled.
+# For custom GitHub Releases binary uploads (.exe, .msi, .apk, .zip, .pdf),
+# use the dedicated Zoryxa-style Publishing Studio at /cms/index.html.
+
+backend:
+  name: git-gateway
+  branch: main
+
+# Uncomment below and remove git-gateway if using a standalone GitHub OAuth proxy:
+# backend:
+#   name: github
+#   repo: your-username/your-studio-repo
+#   branch: main
+
+media_folder: "assets/screenshots"
+public_folder: "assets/screenshots"
+
+collections:
+  - name: "catalog"
+    label: "Software Catalog & Site Data"
+    files:
+      - name: "products"
+        label: "Products (data/products.json)"
+        file: "data/products.json"
+        fields:
+          - name: "categories"
+            label: "Categories"
+            widget: "list"
+          - name: "products"
+            label: "Applications"
+            widget: "list"
+            fields:
+              - { name: "id", label: "Slug ID", widget: "string" }
+              - { name: "name", label: "Application Name", widget: "string" }
+              - { name: "shortDescription", label: "Short Description", widget: "text" }
+              - { name: "fullDescription", label: "Full Description", widget: "text" }
+              - name: "category", label: "Category", widget: "select", options: ["Windows Applications", "Android Applications", "Web Applications", "Desktop Software", "Developer Tools", "Utilities", "Other Digital Products"]
+              - { name: "version", label: "Version", widget: "string" }
+              - { name: "fileSize", label: "File Size", widget: "string" }
+              - name: "fileFormat", label: "Format", widget: "select", options: ["EXE", "MSI", "APK", "ZIP", "PDF", "WEB"]
+              - { name: "sha256", label: "SHA-256 Checksum", widget: "string", required: false }
+              - { name: "supportedOS", label: "Supported OS", widget: "list" }
+              - { name: "releaseDate", label: "Release Date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+              - name: "status", label: "Status", widget: "select", options: ["available", "beta", "coming-soon", "archived"]
+              - { name: "featured", label: "Featured", widget: "boolean", default: false }
+              - { name: "newRelease", label: "New Release", widget: "boolean", default: true }
+              - { name: "logo", label: "Logo Image", widget: "image" }
+              - { name: "thumbnail", label: "Thumbnail Image", widget: "image", required: false }
+              - { name: "downloadUrl", label: "Direct Download URL (GitHub Release)", widget: "string", required: false }
+              - { name: "githubUrl", label: "GitHub URL", widget: "string", required: false }
+              - { name: "documentationUrl", label: "Documentation URL", widget: "string", required: false }
+              - name: "screenshots"
+                label: "Screenshots"
+                widget: "list"
+                fields:
+                  - { name: "src", label: "Image", widget: "image" }
+                  - { name: "caption", label: "Caption", widget: "string", required: false }
+              - name: "features"
+                label: "Main Features"
+                widget: "list"
+                fields:
+                  - { name: "title", label: "Title", widget: "string" }
+                  - { name: "description", label: "Description", widget: "text" }
+              - { name: "installationInstructions", label: "Installation Steps", widget: "list" }
+
+      - name: "projects"
+        label: "Projects (data/projects.json)"
+        file: "data/projects.json"
+        fields:
+          - name: "projects"
+            label: "Projects"
+            widget: "list"
+            fields:
+              - { name: "id", label: "Project ID", widget: "string" }
+              - { name: "name", label: "Project Name", widget: "string" }
+              - { name: "description", label: "Description", widget: "text" }
+              - { name: "category", label: "Category", widget: "string" }
+              - { name: "technologies", label: "Technologies", widget: "list" }
+              - name: "status", label: "Status", widget: "select", options: ["Completed", "Ongoing"]
+              - { name: "thumbnail", label: "Thumbnail", widget: "image" }
+              - { name: "githubUrl", label: "GitHub URL", widget: "string", required: false }
+              - { name: "liveDemoUrl", label: "Live Demo URL", widget: "string", required: false }
+
+      - name: "reviews"
+        label: "Manual Public Reviews (data/reviews.json)"
+        file: "data/reviews.json"
+        fields:
+          - { name: "note", label: "Transparency Note", widget: "string" }
+          - name: "reviews"
+            label: "Reviews"
+            widget: "list"
+            fields:
+              - { name: "id", label: "Review ID", widget: "string" }
+              - { name: "productId", label: "Product Slug ID", widget: "string" }
+              - { name: "reviewerName", label: "Reviewer Display Name", widget: "string" }
+              - { name: "rating", label: "Star Rating (1-5)", widget: "number", min: 1, max: 5 }
+              - { name: "title", label: "Review Title", widget: "string" }
+              - { name: "description", label: "Written Review", widget: "text" }
+              - { name: "date", label: "Review Date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }
+
+      - name: "skills"
+        label: "Skills Matrix (data/skills.json)"
+        file: "data/skills.json"
+        fields:
+          - name: "groups"
+            label: "Skill Categories"
+            widget: "list"
+            fields:
+              - { name: "category", label: "Category Name", widget: "string" }
+              - { name: "description", label: "Description", widget: "text" }
+              - name: "items"
+                label: "Skills"
+                widget: "list"
+                fields:
+                  - { name: "name", label: "Skill Name", widget: "string" }
+                  - { name: "focus", label: "Focus Label", widget: "string" }
+                  - { name: "note", label: "Short Note", widget: "string", required: false }
