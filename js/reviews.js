@@ -128,7 +128,7 @@
             '</div>' +
           '</div>' +
           '<div class="rating-bars">' + barsHtml + '</div>' +
-          '<div class="form-hint">Public reviews are curated in <code>data/reviews.json</code> with zero database storage.</div>' +
+          '<div class="form-hint">Public reviews are verified before publishing here.</div>' +
         '</aside>' +
         '<div style="display:grid;gap:1.25rem;">' +
           '<div id="review-compose-card" class="glass-panel" style="padding:1.35rem;">' +

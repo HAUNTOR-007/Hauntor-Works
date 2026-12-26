@@ -7,7 +7,7 @@
   "groups": [
     {
       "category": "Programming Languages",
-      "description": "Core languages used across web interfaces, Android builds, scripting, and desktop tooling. Add or adjust levels via data/skills.json or Studio CMS.",
+      "description": "Core languages used across web interfaces, Android builds, scripting, and desktop tooling.",
       "items": [
         { "name": "HTML5", "focus": "Core Stack", "note": "Semantic markup & accessible structure" },
         { "name": "CSS3", "focus": "Core Stack", "note": "Modern layout grids, custom properties & motion" },

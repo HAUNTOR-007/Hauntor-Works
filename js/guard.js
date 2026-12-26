@@ -25,8 +25,8 @@
       e.preventDefault();
       return false;
     }
-    // Ctrl/Cmd + Shift + I / J / C (DevTools & Inspector)
-    if (ctrlOrMeta && e.shiftKey && (key === 'I' || key === 'J' || key === 'C')) {
+    // Ctrl/Cmd + Shift + I / J / C / K / E (DevTools, Inspector & Network)
+    if (ctrlOrMeta && e.shiftKey && (key === 'I' || key === 'J' || key === 'C' || key === 'K' || key === 'E')) {
       e.preventDefault();
       return false;
     }

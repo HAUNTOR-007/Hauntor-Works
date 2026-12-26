@@ -224,9 +224,15 @@ function copyDir(relDir) {
   const srcDir = path.join(ROOT, relDir);
   if (!fs.existsSync(srcDir)) return;
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
     const rel = path.join(relDir, entry.name);
-    if (entry.isDirectory()) copyDir(rel);
-    else copyCleanFile(rel);
+    if (entry.isDirectory()) {
+      copyDir(rel);
+    } else if (entry.name.toLowerCase().endsWith('.json')) {
+      copyCleanFile(rel, (txt) => JSON.stringify(JSON.parse(txt)));
+    } else {
+      copyCleanFile(rel);
+    }
   }
 }
 

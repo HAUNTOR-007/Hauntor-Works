@@ -236,7 +236,7 @@
               '<span style="color:var(--text-primary);">' + U.escapeHtml(product.name) + '</span>' +
             '</nav>' +
             (product.isTemplatePlaceholder
-              ? '<div class="notice-banner" style="margin-bottom:1.5rem;">' + U.getIconSvg('layers') + '<div><strong>Sample Template Product:</strong> Replace or edit this placeholder application in the <a href="../cms/index.html" style="text-decoration:underline;color:var(--text-primary);">Publishing Studio (/cms/)</a> or <code>data/products.json</code>.</div></div>'
+              ? '<div class="notice-banner" style="margin-bottom:1.5rem;">' + U.getIconSvg('layers') + '<div><strong>Sample Entry:</strong> Update this placeholder entry before publishing.</div></div>'
               : '') +
             '<div class="detail-hero-grid">' +
               '<div>' +
