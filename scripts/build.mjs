@@ -5,8 +5,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import crypto from 'node:crypto';
 
 const ROOT = process.cwd();
+const assetHashes = {};
+
+function shortHash(content) {
+  return crypto.createHash('sha256').update(content).digest('hex').slice(0, 8);
+}
 
 function minifyCss(css) {
   return css
@@ -175,6 +181,7 @@ for (const rel of dataKeys) {
 const staticDataJs = `window.__STUDIO_DATA__=${JSON.stringify(dataMap)};`;
 new vm.Script(staticDataJs, { filename: 'js/static-data.min.js' });
 fs.writeFileSync(path.join(ROOT, 'js/static-data.min.js'), staticDataJs);
+assetHashes['js/static-data.min.js'] = shortHash(staticDataJs);
 console.log(`Built js/static-data.min.js (${staticDataJs.length} bytes) [syntax OK]`);
 
 // Build CSS bundle
@@ -182,6 +189,7 @@ const cssSources = ['css/style.css', 'css/animations.css', 'css/responsive.css']
 const combinedCss = cssSources.map((rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')).join('\n');
 const minCss = minifyCss(combinedCss);
 fs.writeFileSync(path.join(ROOT, 'css/app.min.css'), minCss);
+assetHashes['css/app.min.css'] = shortHash(minCss);
 console.log(`Built css/app.min.css (${combinedCss.length} -> ${minCss.length} bytes)`);
 
 // Build JS bundles
@@ -201,6 +209,7 @@ for (const target of jsTargets) {
   // Verify syntax integrity
   new vm.Script(minified, { filename: target.out });
   fs.writeFileSync(path.join(ROOT, target.out), minified);
+  assetHashes[target.out] = shortHash(minified);
   console.log(`Built ${target.out} (${combined.length} -> ${minified.length} bytes) [syntax OK]`);
 }
 
@@ -239,6 +248,9 @@ function copyDir(relDir) {
 function minifyHtml(html) {
   return html
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/(css\/app\.min\.css|js\/[a-z-]+\.min\.js)(?=["'])/g, (m) => (
+      assetHashes[m] ? `${m}?v=${assetHashes[m]}` : m
+    ))
     .replace(/>\s+</g, '><')
     .replace(/\s{2,}/g, ' ')
     .trim();
