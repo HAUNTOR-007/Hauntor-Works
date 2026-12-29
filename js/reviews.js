@@ -63,26 +63,31 @@
     }
   }
 
-  function renderReviewsSection(container, product, allReviews, feedbackConfig) {
-    const U = global.StudioUtils;
-    if (!container) return;
+  function getStorageKey(productId) {
+    return 'hauntor_reviews_' + String(productId || 'default');
+  }
 
-    const productReviews = (Array.isArray(allReviews) ? allReviews : []).filter(function (r) {
-      return r.productId === product.id;
-    });
-    const stats = computeRatingStats(productReviews);
-    const hasTemplateOnly = productReviews.length > 0 && productReviews.every(function (r) { return r.isTemplatePlaceholder; });
+  function loadBrowserReviews(productId) {
+    try {
+      const raw = window.localStorage.getItem(getStorageKey(productId));
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
 
-    const formUrl = feedbackConfig && feedbackConfig.reviewGoogleFormUrl
-      ? buildPrefilledFormUrl(feedbackConfig.reviewGoogleFormUrl, (function () {
-          const map = {};
-          if (feedbackConfig.reviewFormProductField) {
-            map[feedbackConfig.reviewFormProductField] = product.name;
-          }
-          return map;
-        })())
-      : '';
+  function saveBrowserReview(productId, review) {
+    try {
+      const existing = loadBrowserReviews(productId);
+      existing.unshift(review);
+      window.localStorage.setItem(getStorageKey(productId), JSON.stringify(existing.slice(0, 50)));
+    } catch (_) {
+      // Ignore storage quota/privacy mode restrictions
+    }
+  }
 
+  function buildRatingBarsHtml(stats, U) {
     let barsHtml = '';
     [5, 4, 3, 2, 1].forEach(function (star) {
       const count = stats.counts[star] || 0;
@@ -97,15 +102,37 @@
         '</div>'
       );
     });
+    return barsHtml;
+  }
+
+  function renderReviewsSection(container, product, allReviews, feedbackConfig) {
+    const U = global.StudioUtils;
+    if (!container) return;
+
+    const baseReviews = (Array.isArray(allReviews) ? allReviews : []).filter(function (r) {
+      return r.productId === product.id;
+    });
+    const browserReviews = loadBrowserReviews(product.id);
+    const productReviews = browserReviews.concat(baseReviews);
+
+    const formUrl = feedbackConfig && feedbackConfig.reviewGoogleFormUrl
+      ? buildPrefilledFormUrl(feedbackConfig.reviewGoogleFormUrl, (function () {
+          const map = {};
+          if (feedbackConfig.reviewFormProductField) {
+            map[feedbackConfig.reviewFormProductField] = product.name;
+          }
+          return map;
+        })())
+      : '';
 
     const submissionHtml = formUrl
-      ? '<a class="btn btn--primary btn--sm" href="' + U.escapeHtml(formUrl) + '" target="_blank" rel="noopener noreferrer">' + U.getIconSvg('external') + '<span>Submit via Google Form</span></a>'
-      : '<a class="btn btn--secondary btn--sm" href="#review-compose-card">' + U.getIconSvg('mail') + '<span>Write a Review</span></a>';
+      ? '<a class="btn btn--secondary btn--sm" href="' + U.escapeHtml(formUrl) + '" target="_blank" rel="noopener noreferrer">' + U.getIconSvg('external') + '<span>Google Form</span></a>'
+      : '';
 
     container.innerHTML =
       '<div class="section-header" style="margin-bottom:1.5rem;">' +
         '<div>' +
-          '<div class="section-eyebrow">Verified Static Feedback</div>' +
+          '<div class="section-eyebrow">User Feedback</div>' +
           '<h2 class="section-title" style="font-size:1.75rem;">Ratings &amp; User Comments</h2>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">' +
@@ -121,19 +148,19 @@
       '<div class="reviews-layout">' +
         '<aside class="glass-panel rating-summary-card">' +
           '<div class="rating-score">' +
-            '<span class="rating-score__num">' + (stats.total > 0 ? stats.average.toFixed(1) : '—') + '</span>' +
+            '<span id="rating-summary-score" class="rating-score__num">—</span>' +
             '<div>' +
-              U.renderStars(stats.average) +
-              '<div class="form-hint" style="margin-top:0.3rem;">' + stats.total + ' published ' + (stats.total === 1 ? 'review' : 'reviews') + '</div>' +
+              '<div id="rating-summary-stars"></div>' +
+              '<div id="rating-summary-count" class="form-hint" style="margin-top:0.3rem;">0 reviews</div>' +
             '</div>' +
           '</div>' +
-          '<div class="rating-bars">' + barsHtml + '</div>' +
-          '<div class="form-hint">Public reviews are verified before publishing here.</div>' +
+          '<div id="rating-summary-bars" class="rating-bars"></div>' +
+          '<div class="form-hint">Share your star rating and review directly for ' + U.escapeHtml(product.name) + '.</div>' +
         '</aside>' +
         '<div style="display:grid;gap:1.25rem;">' +
           '<div id="review-compose-card" class="glass-panel" style="padding:1.35rem;">' +
             '<h3 style="margin:0 0 0.35rem;font-family:var(--font-display);font-size:1.15rem;">Rate &amp; Comment</h3>' +
-            '<p style="margin:0 0 1rem;font-size:0.86rem;color:var(--text-secondary);">Select a star rating and leave a comment for <strong>' + U.escapeHtml(product.name) + '</strong>.</p>' +
+            '<p style="margin:0 0 1rem;font-size:0.86rem;color:var(--text-secondary);">Select a star rating and share your review for <strong>' + U.escapeHtml(product.name) + '</strong>.</p>' +
             '<form id="review-compose-form" class="form-grid" novalidate>' +
               '<div class="form-field form-field--full">' +
                 '<span class="form-label">Your Star Rating</span>' +
@@ -159,12 +186,10 @@
                 '<label class="form-label" for="review-input-comment">Your Comment *</label>' +
                 '<textarea id="review-input-comment" class="textarea-control" rows="3" required placeholder="Share your experience, device model, or feedback..."></textarea>' +
               '</div>' +
-              '<div class="form-field form-field--full" style="display:flex;flex-wrap:wrap;gap:0.65rem;">' +
-                '<button type="submit" class="btn btn--primary btn--sm">' + U.getIconSvg('mail') + '<span>Submit Rating &amp; Comment</span></button>' +
-                '<button type="button" id="review-copy-draft-btn" class="btn btn--secondary btn--sm">' + U.getIconSvg('copy') + '<span>Copy Review</span></button>' +
+              '<div class="form-field form-field--full">' +
+                '<button type="submit" id="review-post-btn" class="btn btn--primary btn--sm">' + U.getIconSvg('starFilled') + '<span>Post Review</span></button>' +
               '</div>' +
             '</form>' +
-            '<div id="review-compose-confirm" class="notice-banner notice-banner--success" style="display:none;margin-top:1rem;" role="status" aria-live="polite"></div>' +
           '</div>' +
           '<div id="review-cards-list" class="review-list"></div>' +
         '</div>' +
@@ -172,14 +197,26 @@
 
     const listEl = document.getElementById('review-cards-list');
     const sortEl = document.getElementById('review-sort-select');
+    const scoreEl = document.getElementById('rating-summary-score');
+    const starsEl = document.getElementById('rating-summary-stars');
+    const countEl = document.getElementById('rating-summary-count');
+    const barsEl = document.getElementById('rating-summary-bars');
+
+    function updateSummaryUi() {
+      const stats = computeRatingStats(productReviews);
+      if (scoreEl) scoreEl.textContent = stats.total > 0 ? stats.average.toFixed(1) : '—';
+      if (starsEl) starsEl.innerHTML = U.renderStars(stats.average);
+      if (countEl) countEl.textContent = stats.total + ' ' + (stats.total === 1 ? 'review' : 'reviews');
+      if (barsEl) barsEl.innerHTML = buildRatingBarsHtml(stats, U);
+    }
 
     function drawList() {
       const sorted = sortReviews(productReviews, sortEl ? sortEl.value : 'newest');
       if (!sorted.length) {
         listEl.innerHTML =
           '<div class="empty-state">' +
-            '<p style="margin:0 0 0.5rem;color:var(--text-primary);font-weight:500;">No public comments published yet for ' + U.escapeHtml(product.name) + '.</p>' +
-            '<p style="margin:0;font-size:0.88rem;">Be the first to submit a rating and comment using the form above.</p>' +
+            '<p style="margin:0 0 0.5rem;color:var(--text-primary);font-weight:500;">No reviews yet for ' + U.escapeHtml(product.name) + '.</p>' +
+            '<p style="margin:0;font-size:0.88rem;">Be the first to share a rating and review above.</p>' +
           '</div>';
         return;
       }
@@ -203,12 +240,13 @@
       }).join('');
     }
 
+    updateSummaryUi();
     drawList();
     if (sortEl) {
       sortEl.addEventListener('change', drawList);
     }
 
-    // Interactive 1-5 star picker & comment submission
+    // Interactive 1-5 star picker & direct comment posting
     const starPicker = document.getElementById('review-star-picker');
     const ratingInput = document.getElementById('review-input-rating');
     const ratingReadout = document.getElementById('review-star-readout');
@@ -234,65 +272,43 @@
       });
     }
 
-    function collectReviewDraft() {
-      return {
-        rating: Number((ratingInput && ratingInput.value) || 5),
-        name: (document.getElementById('review-input-name').value || '').trim(),
-        title: (document.getElementById('review-input-title').value || '').trim(),
-        comment: (document.getElementById('review-input-comment').value || '').trim()
-      };
-    }
-
-    function formatReviewText(draft) {
-      return [
-        'Product: ' + product.name + ' (' + (product.version || '') + ')',
-        'Reviewer Name: ' + draft.name,
-        'Rating: ' + draft.rating + ' / 5 Stars',
-        'Title: ' + (draft.title || 'User Review'),
-        '',
-        'Comment:',
-        draft.comment
-      ].join('\n');
-    }
-
-    const copyReviewBtn = document.getElementById('review-copy-draft-btn');
-    if (copyReviewBtn) {
-      copyReviewBtn.addEventListener('click', function () {
-        const draft = collectReviewDraft();
-        if (!draft.name || !draft.comment) {
-          U.showToast('Please enter your name and comment first');
-          return;
-        }
-        U.copyToClipboard(formatReviewText(draft), 'Rating & comment');
-      });
-    }
-
     const composeForm = document.getElementById('review-compose-form');
-    const composeConfirm = document.getElementById('review-compose-confirm');
-    if (composeForm && composeConfirm) {
+    if (composeForm) {
       composeForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        const draft = collectReviewDraft();
-        if (!draft.name || !draft.comment) {
+        const nameEl = document.getElementById('review-input-name');
+        const titleEl = document.getElementById('review-input-title');
+        const commentEl = document.getElementById('review-input-comment');
+        const rating = Number((ratingInput && ratingInput.value) || 5);
+        const name = (nameEl.value || '').trim();
+        const title = (titleEl.value || '').trim();
+        const comment = (commentEl.value || '').trim();
+
+        if (!name || !comment) {
           U.showToast('Please enter your name and comment');
           return;
         }
-        const recipient = (feedbackConfig && feedbackConfig.issueEmailRecipient) || 'support-placeholder@example.com';
-        const subject = 'Product Review (' + draft.rating + '★): ' + product.name;
-        const mailtoHref = 'mailto:' + encodeURIComponent(recipient) +
-          '?subject=' + encodeURIComponent(subject) +
-          '&body=' + encodeURIComponent(formatReviewText(draft));
 
-        composeConfirm.style.display = 'flex';
-        composeConfirm.innerHTML =
-          '<div>' +
-            '<strong>Rating &amp; Comment Prepared (' + draft.rating + ' / 5 ★)</strong>' +
-            '<p style="margin:0.3rem 0 0.75rem;">This static platform uses no database—reviews are published manually after verification. Send your feedback via email or external form below:</p>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:0.65rem;">' +
-              '<a class="btn btn--primary btn--sm" href="' + U.escapeHtml(mailtoHref) + '">' + U.getIconSvg('mail') + '<span>Send via Email</span></a>' +
-              (formUrl ? '<a class="btn btn--secondary btn--sm" href="' + U.escapeHtml(formUrl) + '" target="_blank" rel="noopener noreferrer">' + U.getIconSvg('external') + '<span>Open Google Form</span></a>' : '') +
-            '</div>' +
-          '</div>';
+        const newReview = {
+          id: 'rev-' + Date.now(),
+          productId: product.id,
+          reviewerName: name,
+          rating: rating,
+          title: title || (rating + ' / 5 Review'),
+          description: comment,
+          date: new Date().toISOString().slice(0, 10)
+        };
+
+        productReviews.unshift(newReview);
+        saveBrowserReview(product.id, newReview);
+        updateSummaryUi();
+        drawList();
+
+        nameEl.value = '';
+        titleEl.value = '';
+        commentEl.value = '';
+        setStarRating(5);
+        U.showToast('Review posted');
       });
     }
   }
