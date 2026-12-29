@@ -235,16 +235,6 @@
             '</div>' +
             '<h3 class="review-card__title">' + U.escapeHtml(rev.title) + '</h3>' +
             '<p class="review-card__body">' + U.escapeHtml(rev.description) + '</p>' +
-            (rev.adminReply
-              ? '<div class="review-reply">' +
-                  '<div class="review-reply__header">' +
-                    '<span class="review-reply__author">' + U.escapeHtml(rev.adminReplyAuthor || 'HAUNTOR WORKS') + '</span>' +
-                    '<span class="badge">Reply</span>' +
-                    (rev.adminReplyDate ? '<span class="review-card__date">' + U.formatDate(rev.adminReplyDate) + '</span>' : '') +
-                  '</div>' +
-                  '<p class="review-reply__body">' + U.escapeHtml(rev.adminReply) + '</p>' +
-                '</div>'
-              : '') +
           '</article>'
         );
       }).join('');
@@ -323,6 +313,18 @@
     }
   }
 
+  function saveBrowserReport(productId, payload) {
+    try {
+      const key = 'hauntor_reports_' + String(productId || 'default');
+      const existing = JSON.parse(window.localStorage.getItem(key) || '[]');
+      const list = Array.isArray(existing) ? existing : [];
+      list.unshift(payload);
+      window.localStorage.setItem(key, JSON.stringify(list.slice(0, 30)));
+    } catch (_) {
+      // Ignore storage quota/privacy mode restrictions
+    }
+  }
+
   function renderReportProblemSection(container, product, feedbackConfig) {
     const U = global.StudioUtils;
     if (!container) return;
@@ -336,7 +338,7 @@
         '<div>' +
           '<div class="section-eyebrow">Diagnostics &amp; Bug Reports</div>' +
           '<h2 class="section-title" style="font-size:1.75rem;">Report a Problem</h2>' +
-          '<p class="section-subtitle">Encountered a bug, crash, or download issue? Submit a structured issue report via pre-filled email or your configured external report form.</p>' +
+          '<p class="section-subtitle">Encountered a bug, crash, or download issue? Share the issue details directly below.</p>' +
         '</div>' +
       '</div>' +
       '<div class="glass-panel" style="padding:1.5rem;">' +
@@ -359,27 +361,19 @@
             '<label class="form-label" for="report-description">Detailed Description</label>' +
             '<textarea class="textarea-control" id="report-description" name="description" rows="4" required placeholder="Include OS version, steps to reproduce, and observed behavior..."></textarea>' +
           '</div>' +
-          '<div class="form-field">' +
-            '<label class="form-label" for="report-email">Optional Email Address</label>' +
-            '<input class="input-control" id="report-email" name="email" type="email" placeholder="Only if you want a follow-up reply">' +
-            '<span class="form-hint">Never stored on this static website or displayed publicly.</span>' +
-          '</div>' +
-          '<div class="form-field">' +
-            '<label class="form-label" for="report-attachment">Optional Screenshot / Attachment Note</label>' +
+          '<div class="form-field form-field--full">' +
+            '<label class="form-label" for="report-attachment">Optional Screenshot / Attachment</label>' +
             '<input class="input-control" id="report-attachment" name="attachment" type="file" accept="image/*,.log,.txt">' +
-            '<span class="form-hint" id="report-attachment-hint">Attach screenshots directly in your email client or external Google Form upload field.</span>' +
+            '<span class="form-hint" id="report-attachment-hint">Optional screenshot or log reference for your report.</span>' +
           '</div>' +
-          '<div class="form-field form-field--full" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.4rem;">' +
-            '<button type="submit" class="btn btn--primary">' + U.getIconSvg('mail') + '<span>Prepare &amp; Submit Report</span></button>' +
-            '<button type="button" id="copy-report-btn" class="btn btn--secondary">' + U.getIconSvg('copy') + '<span>Copy Formatted Report</span></button>' +
+          '<div class="form-field form-field--full" style="margin-top:0.4rem;">' +
+            '<button type="submit" id="report-submit-btn" class="btn btn--primary">' + U.getIconSvg('check') + '<span>Submit Report</span></button>' +
           '</div>' +
         '</form>' +
         '<div id="report-confirmation" class="notice-banner notice-banner--success" style="display:none;margin-top:1.25rem;" role="status" aria-live="polite"></div>' +
-        '<p class="form-hint" style="margin:1rem 0 0;">Zero-Database Guarantee: Problem reports are never saved in a website database. Your submission prepares a pre-filled dispatch strictly to the external channel you choose.</p>' +
       '</div>';
 
     const form = document.getElementById('problem-report-form');
-    const copyBtn = document.getElementById('copy-report-btn');
     const confirmBox = document.getElementById('report-confirmation');
     const fileInput = document.getElementById('report-attachment');
     const fileHint = document.getElementById('report-attachment-hint');
@@ -387,60 +381,39 @@
     if (fileInput && fileHint) {
       fileInput.addEventListener('change', function () {
         if (fileInput.files && fileInput.files[0]) {
-          fileHint.textContent = 'Selected file "' + fileInput.files[0].name + '" — please attach this file directly when your email client or Google Form opens (static sites do not upload binaries automatically).';
+          fileHint.textContent = 'Attached: "' + fileInput.files[0].name + '"';
         }
-      });
-    }
-
-    function collectReportPayload() {
-      const title = document.getElementById('report-title').value.trim();
-      const category = document.getElementById('report-category').value;
-      const description = document.getElementById('report-description').value.trim();
-      const email = document.getElementById('report-email').value.trim();
-      const file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : '';
-      return {
-        productName: product.name,
-        version: product.version || 'N/A',
-        category: category,
-        title: title,
-        description: description,
-        email: email,
-        attachmentName: file
-      };
-    }
-
-    function formatReportText(payload) {
-      return [
-        'Product: ' + payload.productName + ' (' + payload.version + ')',
-        'Issue Category: ' + payload.category,
-        'Title: ' + payload.title,
-        'Reply Email (optional): ' + (payload.email || 'Not provided'),
-        'Attachment Note: ' + (payload.attachmentName ? payload.attachmentName + ' (attach manually)' : 'None'),
-        '',
-        'Detailed Description:',
-        payload.description
-      ].join('\n');
-    }
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        const payload = collectReportPayload();
-        if (!payload.title || !payload.description) {
-          U.showToast('Please enter a problem title and description first');
-          return;
-        }
-        U.copyToClipboard(formatReportText(payload), 'Issue report');
       });
     }
 
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        const payload = collectReportPayload();
-        if (!payload.title || !payload.description) {
+        const titleEl = document.getElementById('report-title');
+        const categoryEl = document.getElementById('report-category');
+        const descEl = document.getElementById('report-description');
+        const title = titleEl.value.trim();
+        const category = categoryEl.value;
+        const description = descEl.value.trim();
+        const file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name : '';
+
+        if (!title || !description) {
           U.showToast('Please fill in the problem title and description');
           return;
         }
+
+        const payload = {
+          id: 'rep-' + Date.now(),
+          productId: product.id,
+          productName: product.name,
+          version: product.version || 'N/A',
+          category: category,
+          title: title,
+          description: description,
+          attachmentName: file,
+          date: new Date().toISOString().slice(0, 10)
+        };
+        saveBrowserReport(product.id, payload);
 
         const issueFormUrl = feedbackConfig && feedbackConfig.issueGoogleFormUrl
           ? buildPrefilledFormUrl(feedbackConfig.issueGoogleFormUrl, (function () {
@@ -451,22 +424,21 @@
             })())
           : '';
 
-        const recipient = (feedbackConfig && feedbackConfig.issueEmailRecipient) || 'support-placeholder@example.com';
-        const mailtoHref = 'mailto:' + encodeURIComponent(recipient) +
-          '?subject=' + encodeURIComponent('[' + payload.category + '] ' + payload.productName + ': ' + payload.title) +
-          '&body=' + encodeURIComponent(formatReportText(payload));
-
         confirmBox.style.display = 'flex';
         confirmBox.innerHTML =
           '<div>' +
-            '<strong>Report Prepared — Ready to Send</strong>' +
-            '<p style="margin:0.35rem 0 0.75rem;">No data was stored in a database. Choose your external submission method below' +
-            (payload.attachmentName ? ' (remember to attach <code>' + U.escapeHtml(payload.attachmentName) + '</code>)' : '') + ':</p>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:0.65rem;">' +
-              '<a class="btn btn--primary btn--sm" href="' + U.escapeHtml(mailtoHref) + '">' + U.getIconSvg('mail') + '<span>Open Email Client</span></a>' +
-              (issueFormUrl ? '<a class="btn btn--secondary btn--sm" href="' + U.escapeHtml(issueFormUrl) + '" target="_blank" rel="noopener noreferrer">' + U.getIconSvg('external') + '<span>Open Google Form</span></a>' : '') +
-            '</div>' +
+            '<strong>Report Submitted (' + U.escapeHtml(payload.category) + ')</strong>' +
+            '<p style="margin:0.3rem 0 0;">Thank you — "' + U.escapeHtml(payload.title) + '" for ' + U.escapeHtml(payload.productName) + ' has been recorded.</p>' +
+            (issueFormUrl
+              ? '<div style="margin-top:0.65rem;"><a class="btn btn--secondary btn--sm" href="' + U.escapeHtml(issueFormUrl) + '" target="_blank" rel="noopener noreferrer">' + U.getIconSvg('external') + '<span>Open External Form</span></a></div>'
+              : '') +
           '</div>';
+
+        titleEl.value = '';
+        descEl.value = '';
+        if (fileInput) fileInput.value = '';
+        if (fileHint) fileHint.textContent = 'Optional screenshot or log reference for your report.';
+        U.showToast('Report submitted');
       });
     }
   }

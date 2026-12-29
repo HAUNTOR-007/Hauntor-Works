@@ -1422,37 +1422,6 @@ a {
   color: var(--text-secondary);
 }
 
-.review-reply {
-  margin-top: 0.9rem;
-  padding: 0.75rem 0.95rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-left: 2px solid var(--accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-}
-
-.review-reply__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.35rem;
-}
-
-.review-reply__author {
-  font-family: var(--font-display);
-  font-size: 0.84rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--text-primary);
-}
-
-.review-reply__body {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
-}
-
 /* Report a Problem Form & Contact Form */
 .form-grid {
   display: grid;
