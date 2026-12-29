@@ -46,27 +46,55 @@
       .replace(/'/g, '&#39;');
   }
 
-  async function fetchJson(relPath) {
+  const jsonPromiseCache = Object.create(null);
+
+  function fetchJson(relPath, options) {
     const cleanKey = String(relPath || '').replace(/^(\.\/|\/)+/, '');
+    const opts = options || {};
     const fallbackStore = global.__STUDIO_DATA__ || null;
 
     if (window.location.protocol === 'file:' && fallbackStore && Object.prototype.hasOwnProperty.call(fallbackStore, cleanKey)) {
-      return JSON.parse(JSON.stringify(fallbackStore[cleanKey]));
+      return Promise.resolve(JSON.parse(JSON.stringify(fallbackStore[cleanKey])));
+    }
+
+    if (!opts.fresh && jsonPromiseCache[cleanKey]) {
+      return jsonPromiseCache[cleanKey];
     }
 
     const url = resolvePath(relPath);
-    try {
-      const res = await fetch(url, { cache: 'no-cache' });
-      if (!res.ok) {
-        throw new Error('Failed to load ' + relPath + ' (' + res.status + ')');
+    const reqPromise = (async function () {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error('Failed to load ' + relPath + ' (' + res.status + ')');
+        }
+        return await res.json();
+      } catch (err) {
+        delete jsonPromiseCache[cleanKey];
+        if (fallbackStore && Object.prototype.hasOwnProperty.call(fallbackStore, cleanKey)) {
+          return JSON.parse(JSON.stringify(fallbackStore[cleanKey]));
+        }
+        throw err;
       }
-      return await res.json();
-    } catch (err) {
-      if (fallbackStore && Object.prototype.hasOwnProperty.call(fallbackStore, cleanKey)) {
-        return JSON.parse(JSON.stringify(fallbackStore[cleanKey]));
-      }
-      throw err;
+    })();
+
+    if (!opts.fresh) {
+      jsonPromiseCache[cleanKey] = reqPromise;
     }
+    return reqPromise;
+  }
+
+  function debounce(fn, waitMs) {
+    let timer = null;
+    const delay = Number(waitMs) || 100;
+    return function () {
+      const ctx = this;
+      const args = arguments;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        fn.apply(ctx, args);
+      }, delay);
+    };
   }
 
   function formatDate(isoStr) {
@@ -156,24 +184,33 @@
     }
   }
 
-  function initRevealObserver() {
-    const targets = document.querySelectorAll('[data-reveal]');
+  let sharedRevealObserver = null;
+
+  function initRevealObserver(options) {
+    const opts = options || {};
+    const targets = document.querySelectorAll('[data-reveal]:not(.is-revealed)');
     if (!targets.length) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    if (opts.immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
       targets.forEach(function (el) { el.classList.add('is-revealed'); });
       return;
     }
     document.documentElement.classList.add('reveal-ready');
-    const io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -40px 0px', threshold: 0.06 });
+    if (!sharedRevealObserver) {
+      sharedRevealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            sharedRevealObserver.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -40px 0px', threshold: 0.06 });
+    }
 
-    targets.forEach(function (el) { io.observe(el); });
+    targets.forEach(function (el) {
+      if (el.getAttribute('data-reveal-bound')) return;
+      el.setAttribute('data-reveal-bound', '1');
+      sharedRevealObserver.observe(el);
+    });
   }
 
   /**
@@ -200,7 +237,7 @@
     return (
       '<article class="surface-card surface-card--interactive illuminated-border product-card" data-reveal>' +
         '<div class="product-card__top">' +
-          '<img class="product-card__logo" src="' + escapeHtml(logoSrc) + '" alt="' + escapeHtml(product.name) + ' icon" width="52" height="52" loading="lazy">' +
+          '<img class="product-card__logo" src="' + escapeHtml(logoSrc) + '" alt="' + escapeHtml(product.name) + ' icon" width="52" height="52" loading="lazy" decoding="async">' +
           '<div class="product-card__badges">' +
             '<span class="badge ' + status.badgeClass + '"><span class="badge__dot"></span>' + escapeHtml(status.label) + '</span>' +
             (product.isTemplatePlaceholder ? '<span class="badge badge--template">Sample</span>' : '') +
@@ -227,6 +264,7 @@
     sanitizeUrl: sanitizeUrl,
     escapeHtml: escapeHtml,
     fetchJson: fetchJson,
+    debounce: debounce,
     formatDate: formatDate,
     getStatusMeta: getStatusMeta,
     getIconSvg: getIconSvg,

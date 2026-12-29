@@ -15,7 +15,6 @@
 
 .studio-backdrop {
   animation: subtleGlowPulse 14s ease-in-out infinite;
-  will-change: opacity, transform;
 }
 
 /* Scroll Reveal (Progressive enhancement: visible by default if JS hasn't marked .reveal-ready) */

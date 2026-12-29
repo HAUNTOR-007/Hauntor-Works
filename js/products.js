@@ -4,7 +4,7 @@
 (function (global) {
   'use strict';
 
-  function renderHighlightGrid(containerId, items, emptyMessage) {
+  function renderHighlightGrid(containerId, items, emptyMessage, immediateReveal) {
     const U = global.StudioUtils;
     const el = document.getElementById(containerId);
     if (!el) return;
@@ -15,7 +15,7 @@
     el.innerHTML = items.map(function (item) {
       return U.buildProductCardHtml(item);
     }).join('');
-    U.initRevealObserver();
+    U.initRevealObserver({ immediate: Boolean(immediateReveal) });
   }
 
   async function initCatalogPage() {
@@ -72,6 +72,7 @@
         'No upcoming software announced right now.'
       );
 
+      let hasRenderedCatalog = false;
       function applyFilters() {
         const query = searchInput ? searchInput.value : '';
         const status = statusSelect ? statusSelect.value : 'All';
@@ -96,8 +97,10 @@
         renderHighlightGrid(
           'catalog-products-grid',
           filtered,
-          'No applications matched your search or selected category.'
+          'No applications matched your search or selected category.',
+          hasRenderedCatalog
         );
+        hasRenderedCatalog = true;
       }
 
       // Check optional URL category query param
@@ -111,7 +114,7 @@
       }
 
       applyFilters();
-      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (searchInput) searchInput.addEventListener('input', U.debounce(applyFilters, 90));
       if (statusSelect) statusSelect.addEventListener('change', applyFilters);
       if (sortSelect) sortSelect.addEventListener('change', applyFilters);
     } catch (err) {
@@ -130,8 +133,13 @@
     const prevBtn = document.getElementById('lightbox-prev');
     const nextBtn = document.getElementById('lightbox-next');
     let currentIdx = 0;
+    let lastFocusedEl = null;
 
-    function show(index) {
+    if (prevBtn) prevBtn.hidden = screenshots.length <= 1;
+    if (nextBtn) nextBtn.hidden = screenshots.length <= 1;
+
+    function show(index, opener) {
+      if (opener) lastFocusedEl = opener;
       currentIdx = (index + screenshots.length) % screenshots.length;
       const item = screenshots[currentIdx];
       imgEl.src = U.sanitizeUrl(item.src);
@@ -139,17 +147,23 @@
       captionEl.textContent = (item.caption || 'Screenshot') + ' (' + (currentIdx + 1) + ' / ' + screenshots.length + ')';
       modal.classList.add('is-open');
       modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
       if (closeBtn) closeBtn.focus();
     }
 
     function hide() {
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+        lastFocusedEl.focus();
+        lastFocusedEl = null;
+      }
     }
 
     document.querySelectorAll('[data-screenshot-index]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        show(Number(btn.getAttribute('data-screenshot-index')) || 0);
+        show(Number(btn.getAttribute('data-screenshot-index')) || 0, btn);
       });
     });
 
@@ -164,8 +178,8 @@
     document.addEventListener('keydown', function (e) {
       if (!modal.classList.contains('is-open')) return;
       if (e.key === 'Escape') hide();
-      if (e.key === 'ArrowLeft') show(currentIdx - 1);
-      if (e.key === 'ArrowRight') show(currentIdx + 1);
+      if (screenshots.length > 1 && e.key === 'ArrowLeft') show(currentIdx - 1);
+      if (screenshots.length > 1 && e.key === 'ArrowRight') show(currentIdx + 1);
     });
   }
 
@@ -193,7 +207,7 @@
         root.innerHTML =
           '<section class="section"><div class="container"><div class="empty-state">' +
             '<h1 style="margin:0 0 0.75rem;color:var(--text-primary);">Application Not Found</h1>' +
-            '<p style="margin:0 0 1.5rem;">The requested product identifier could not be found in the static catalog.</p>' +
+            '<p style="margin:0 0 1.5rem;">The requested application could not be found.</p>' +
             '<a class="btn btn--primary" href="products.html">Browse All Applications</a>' +
           '</div></div></section>';
         return;
@@ -241,7 +255,7 @@
             '<div class="detail-hero-grid">' +
               '<div>' +
                 '<div class="detail-header-card">' +
-                  '<img class="detail-logo" src="' + U.escapeHtml(logoSrc) + '" alt="' + U.escapeHtml(product.name) + ' logo" width="76" height="76">' +
+                  '<img class="detail-logo" src="' + U.escapeHtml(logoSrc) + '" alt="' + U.escapeHtml(product.name) + ' logo" width="76" height="76" decoding="async">' +
                   '<div>' +
                     '<div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.6rem;">' +
                       '<span class="badge ' + status.badgeClass + '"><span class="badge__dot"></span>' + U.escapeHtml(status.label) + '</span>' +
@@ -278,7 +292,7 @@
             (screenshots.length
               ? '<div class="screenshot-grid">' + screenshots.map(function (shot, idx) {
                   return '<button type="button" class="screenshot-thumb" data-screenshot-index="' + idx + '">' +
-                    '<img src="' + U.escapeHtml(U.sanitizeUrl(shot.src)) + '" alt="' + U.escapeHtml(shot.caption || product.name + ' screenshot') + '" loading="lazy">' +
+                    '<img src="' + U.escapeHtml(U.sanitizeUrl(shot.src)) + '" alt="' + U.escapeHtml(shot.caption || product.name + ' screenshot') + '" loading="lazy" decoding="async">' +
                     '<div class="screenshot-thumb__caption">' + U.escapeHtml(shot.caption || 'Click to inspect full resolution') + '</div>' +
                   '</button>';
                 }).join('') + '</div>'

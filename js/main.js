@@ -36,7 +36,7 @@
               const status = U.getStatusMeta(app.status);
               return (
                 '<a class="showcase-row" href="' + U.escapeHtml(U.resolvePath('pages/product-details.html?id=' + encodeURIComponent(app.id))) + '">' +
-                  '<img class="showcase-row__icon" src="' + U.escapeHtml(U.sanitizeUrl(app.logo)) + '" alt="" width="40" height="40">' +
+                  '<img class="showcase-row__icon" src="' + U.escapeHtml(U.sanitizeUrl(app.logo)) + '" alt="" width="40" height="40" decoding="async">' +
                   '<div class="showcase-row__body">' +
                     '<div class="showcase-row__title">' + U.escapeHtml(app.name) + '</div>' +
                     '<div class="showcase-row__sub">' + U.escapeHtml(app.category) + ' · v' + U.escapeHtml(app.version) + '</div>' +
@@ -82,7 +82,7 @@
               const demoAttr = /^https?:\/\//i.test(demo) ? ' target="_blank" rel="noopener noreferrer"' : '';
               return (
                 '<article class="surface-card surface-card--interactive illuminated-border project-card" data-reveal>' +
-                  '<img class="project-card__thumb" src="' + U.escapeHtml(U.sanitizeUrl(proj.thumbnail)) + '" alt="' + U.escapeHtml(proj.name) + ' preview" loading="lazy">' +
+                  '<img class="project-card__thumb" src="' + U.escapeHtml(U.sanitizeUrl(proj.thumbnail)) + '" alt="' + U.escapeHtml(proj.name) + ' preview" width="1600" height="900" loading="lazy" decoding="async">' +
                   '<div class="project-card__body">' +
                     '<div class="project-card__header">' +
                       '<span class="product-card__category" style="margin:0;">' + U.escapeHtml(proj.category) + '</span>' +

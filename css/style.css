@@ -513,6 +513,7 @@ a {
 
 /* Cards & Surfaces */
 .surface-card {
+  contain: style;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -527,6 +528,7 @@ a {
 }
 
 .glass-panel {
+  contain: style;
   background: var(--glass-panel);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);

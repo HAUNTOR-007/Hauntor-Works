@@ -28,9 +28,13 @@
         });
       }
 
-      function renderModal(project) {
+      let lastProjectOpener = null;
+      let hasRenderedProjects = false;
+
+      function renderModal(project, opener) {
         const modal = document.getElementById('project-preview-modal');
         if (!modal) return;
+        if (opener) lastProjectOpener = opener;
         const body = document.getElementById('project-modal-body');
         const title = document.getElementById('project-modal-title');
         title.textContent = project.name;
@@ -48,7 +52,7 @@
           '</div>' +
           '<div style="display:grid;gap:1rem;margin-bottom:1.25rem;">' +
             shots.map(function (s) {
-              return '<img src="' + U.escapeHtml(U.sanitizeUrl(s)) + '" alt="' + U.escapeHtml(project.name) + ' screenshot" style="width:100%;border-radius:var(--radius-sm);border:1px solid var(--border);" loading="lazy">';
+              return '<img src="' + U.escapeHtml(U.sanitizeUrl(s)) + '" alt="' + U.escapeHtml(project.name) + ' screenshot" width="1600" height="900" style="width:100%;height:auto;border-radius:var(--radius-sm);border:1px solid var(--border);" loading="lazy" decoding="async">';
             }).join('') +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:0.75rem;">' +
@@ -58,6 +62,9 @@
 
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const closeBtnEl = document.getElementById('project-modal-close');
+        if (closeBtnEl) closeBtnEl.focus();
       }
 
       function draw() {
@@ -84,7 +91,7 @@
 
           return (
             '<article class="surface-card surface-card--interactive illuminated-border project-card" data-reveal>' +
-              '<img class="project-card__thumb" src="' + U.escapeHtml(thumb) + '" alt="' + U.escapeHtml(proj.name) + ' preview" loading="lazy">' +
+              '<img class="project-card__thumb" src="' + U.escapeHtml(thumb) + '" alt="' + U.escapeHtml(proj.name) + ' preview" width="1600" height="900" loading="lazy" decoding="async">' +
               '<div class="project-card__body">' +
                 '<div class="project-card__header">' +
                   '<span class="product-card__category" style="margin:0;">' + U.escapeHtml(proj.category) + '</span>' +
@@ -105,7 +112,8 @@
           );
         }).join('');
 
-        U.initRevealObserver();
+        U.initRevealObserver({ immediate: hasRenderedProjects });
+        hasRenderedProjects = true;
       }
 
       if (statusTabs) {
@@ -124,7 +132,7 @@
         const trigger = e.target.closest('[data-open-project]');
         if (!trigger) return;
         const proj = projects.find(function (p) { return p.id === trigger.getAttribute('data-open-project'); });
-        if (proj) renderModal(proj);
+        if (proj) renderModal(proj, trigger);
       });
 
       const modal = document.getElementById('project-preview-modal');
@@ -133,6 +141,11 @@
         const closeModal = function () {
           modal.classList.remove('is-open');
           modal.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+          if (lastProjectOpener && typeof lastProjectOpener.focus === 'function') {
+            lastProjectOpener.focus();
+            lastProjectOpener = null;
+          }
         };
         closeBtn.addEventListener('click', closeModal);
         modal.addEventListener('click', function (e) {
@@ -144,7 +157,7 @@
       }
 
       draw();
-      if (searchInput) searchInput.addEventListener('input', draw);
+      if (searchInput) searchInput.addEventListener('input', U.debounce(draw, 90));
       if (categorySelect) categorySelect.addEventListener('change', draw);
     } catch (err) {
       grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Unable to load projects: ' + U.escapeHtml(err.message) + '</div>';

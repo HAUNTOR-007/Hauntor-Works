@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="preload" as="style" href="../css/app.min.css">
   <link rel="stylesheet" href="../css/app.min.css">
 </head>
 <body>
@@ -92,7 +93,7 @@
                   <div id="about-avatar-fallback" class="about-avatar-badge" aria-hidden="true" hidden>
                     <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                   </div>
-                  <img id="about-profile-photo" class="about-avatar-img" src="../assets/images/profile-avatar.jpg" alt="Yash Suthar profile portrait" width="96" height="96">
+                  <img id="about-profile-photo" class="about-avatar-img" src="../assets/images/profile-avatar.jpg" alt="Yash Suthar profile portrait" width="96" height="96" decoding="async" fetchpriority="high">
                 </div>
 
                 <h3 class="about-profile-card__name" id="about-card-name">Yash Suthar</h3>
