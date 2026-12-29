@@ -87,6 +87,75 @@
       "downloadUrl": "assets/apps/trackone.apk",
       "githubUrl": "",
       "documentationUrl": ""
+    },
+    {
+      "id": "pop-cat-icons",
+      "name": "Pop Cat Icons",
+      "shortDescription": "Windows desktop icon pack featuring Pop Cat closed and open mouth .ICO files for Empty and Full Recycle Bin states.",
+      "fullDescription": "Pop Cat Icons brings two multi-resolution Windows .ICO icon files (16x16 up to 256x256) designed to replace your Windows Recycle Bin Empty and Full desktop icons. Lightweight, crisp at every scaling size, and packaged as a direct ZIP download.",
+      "category": "Other Digital Products",
+      "version": "1.0",
+      "fileSize": "316.5 KB",
+      "fileFormat": "ZIP",
+      "sha256": "",
+      "supportedOS": [
+        "Windows 11",
+        "Windows 10"
+      ],
+      "releaseDate": "2026-12-29",
+      "status": "available",
+      "featured": false,
+      "newRelease": true,
+      "isTemplatePlaceholder": false,
+      "logo": "assets/products/pop-cat-logo.png",
+      "thumbnail": "assets/products/pop-cat-cover.png",
+      "screenshots": [
+        {
+          "src": "assets/products/pop-cat-cover.png",
+          "caption": "Pop Cat Recycle Bin — Empty (Closed) & Full (Open) Desktop Preview"
+        }
+      ],
+      "features": [
+        {
+          "title": "Empty & Full Bin States",
+          "description": "Includes Pop cat closed.ico for an empty Recycle Bin and Pop cat open.ico when items are inside."
+        },
+        {
+          "title": "Multi-Resolution .ICO",
+          "description": "Each icon embeds 13 crisp resolutions from 16x16 up to 256x256 for sharp rendering at any DPI."
+        },
+        {
+          "title": "Direct Clean ZIP",
+          "description": "Contains only the two clean .ico files inside a compact 316.5 KB archive with zero extra installers."
+        }
+      ],
+      "systemRequirements": {
+        "minimum": [
+          "OS: Windows 10 or Windows 11",
+          "Storage: 1 MB free space"
+        ],
+        "recommended": [
+          "Windows Desktop Icon Settings enabled"
+        ]
+      },
+      "installationInstructions": [
+        "Click Download ZIP (316.5 KB) to download pop-cat-icons.zip.",
+        "Extract Pop cat closed.ico and Pop cat open.ico into a permanent folder on your PC.",
+        "Open Windows Settings -> Personalization -> Themes -> Desktop icon settings.",
+        "Assign Pop cat open.ico to Recycle Bin (full) and Pop cat closed.ico to Recycle Bin (empty), then click Apply."
+      ],
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-29",
+          "changes": [
+            "Initial Windows Recycle Bin pack containing Pop cat closed.ico and Pop cat open.ico (16x16 to 256x256)."
+          ]
+        }
+      ],
+      "downloadUrl": "assets/apps/pop-cat-icons.zip",
+      "githubUrl": "",
+      "documentationUrl": ""
     }
   ]
 }
