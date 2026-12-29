@@ -34,7 +34,8 @@
       editingId: null,
       stagedThumb: null,      // { file, ext, previewUrl }
       stagedScreenshots: []   // [{ src, file?, ext?, previewUrl? }]
-    }
+    },
+    reviewEditingIdx: null
   };
 
   function U() { return global.StudioUtils; }
@@ -709,23 +710,102 @@
     }).join('');
   }
 
+  function collectBrowserDeviceReviews() {
+    const items = [];
+    try {
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const key = window.localStorage.key(i);
+        if (!key || key.indexOf('hauntor_reviews_') !== 0) continue;
+        const parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
+        if (Array.isArray(parsed)) {
+          parsed.forEach(function (rev, idx) {
+            items.push({ storageKey: key, localIdx: idx, review: rev });
+          });
+        }
+      }
+    } catch (_) {
+      // Ignore storage access errors
+    }
+    return items;
+  }
+
+  function resetReviewForm(revToEdit, idx) {
+    state.reviewEditingIdx = Number.isInteger(idx) ? idx : null;
+    const form = document.getElementById('cms-review-form');
+    if (form && !revToEdit) form.reset();
+    if (revToEdit) {
+      document.getElementById('rev-product').value = revToEdit.productId || '';
+      document.getElementById('rev-rating').value = String(revToEdit.rating || 5);
+      document.getElementById('rev-author').value = revToEdit.reviewerName || '';
+      document.getElementById('rev-date').value = revToEdit.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('rev-title').value = revToEdit.title || '';
+      document.getElementById('rev-body').value = revToEdit.description || '';
+      document.getElementById('rev-reply').value = revToEdit.adminReply || '';
+    } else {
+      document.getElementById('rev-reply').value = '';
+    }
+    const submitBtn = document.getElementById('rev-submit-btn');
+    const resetBtn = document.getElementById('rev-reset-btn');
+    if (submitBtn) submitBtn.textContent = revToEdit ? 'Save Review & Reply' : 'Publish Review Entry';
+    if (resetBtn) resetBtn.style.display = revToEdit ? 'inline-flex' : 'none';
+  }
+
   function renderReviewsTab() {
     const selectEl = document.getElementById('rev-product');
     const listEl = document.getElementById('cms-reviews-list');
+    const localWrap = document.getElementById('cms-local-reviews-wrap');
     const products = state.data.products.products || [];
     selectEl.innerHTML = products.map(function (p) {
       return '<option value="' + U().escapeHtml(p.id) + '">' + U().escapeHtml(p.name) + '</option>';
     }).join('');
 
     const reviews = state.data.reviews.reviews || [];
-    listEl.innerHTML = reviews.map(function (r, idx) {
-      return (
-        '<div class="surface-card" style="padding:0.9rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">' +
-          '<div><strong>' + U().escapeHtml(r.title) + '</strong> (' + r.rating + '★)<br><small class="mono" style="color:var(--text-accessible-dim);">' + U().escapeHtml(r.productId + ' · ' + r.reviewerName) + '</small></div>' +
-          '<button type="button" class="btn btn--ghost btn--sm" data-del-review="' + idx + '">Remove</button>' +
-        '</div>'
-      );
-    }).join('');
+    listEl.innerHTML = reviews.length
+      ? reviews.map(function (r, idx) {
+          return (
+            '<div class="surface-card" style="padding:0.95rem;display:grid;gap:0.55rem;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;flex-wrap:wrap;">' +
+                '<div>' +
+                  '<strong>' + U().escapeHtml(r.title) + '</strong> (' + r.rating + '★)' +
+                  (r.adminReply ? ' <span class="badge">Replied</span>' : '') +
+                  '<br><small class="mono" style="color:var(--text-accessible-dim);">' + U().escapeHtml(r.productId + ' · ' + r.reviewerName + ' · ' + (r.date || '')) + '</small>' +
+                '</div>' +
+                '<div style="display:flex;gap:0.4rem;">' +
+                  '<button type="button" class="btn btn--secondary btn--sm" data-edit-review="' + idx + '">' + (r.adminReply ? 'Edit' : 'Reply / Edit') + '</button>' +
+                  '<button type="button" class="btn btn--ghost btn--sm" data-del-review="' + idx + '">Remove</button>' +
+                '</div>' +
+              '</div>' +
+              '<p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">' + U().escapeHtml(r.description) + '</p>' +
+              (r.adminReply
+                ? '<div class="review-reply" style="margin-top:0.2rem;"><div class="review-reply__header"><span class="review-reply__author">' + U().escapeHtml(r.adminReplyAuthor || 'HAUNTOR WORKS') + '</span></div><p class="review-reply__body">' + U().escapeHtml(r.adminReply) + '</p></div>'
+                : '') +
+            '</div>'
+          );
+        }).join('')
+      : '<div class="empty-state">No published reviews yet.</div>';
+
+    if (localWrap) {
+      const localItems = collectBrowserDeviceReviews();
+      localWrap.innerHTML = localItems.length
+        ? '<div class="section-eyebrow" style="margin:0.5rem 0 0;">Saved On This Browser</div>' +
+          localItems.map(function (item) {
+            const r = item.review;
+            const ref = encodeURIComponent(item.storageKey) + ':' + item.localIdx;
+            return (
+              '<div class="surface-card" style="padding:0.85rem;display:grid;gap:0.45rem;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">' +
+                  '<div><strong>' + U().escapeHtml(r.title || 'User Review') + '</strong> (' + Number(r.rating || 5) + '★)<br><small class="mono" style="color:var(--text-accessible-dim);">' + U().escapeHtml((r.productId || '') + ' · ' + (r.reviewerName || '')) + '</small></div>' +
+                  '<div style="display:flex;gap:0.4rem;">' +
+                    '<button type="button" class="btn btn--secondary btn--sm" data-promote-local="' + ref + '">Publish</button>' +
+                    '<button type="button" class="btn btn--ghost btn--sm" data-discard-local="' + ref + '">Discard</button>' +
+                  '</div>' +
+                '</div>' +
+                '<p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">' + U().escapeHtml(r.description || '') + '</p>' +
+              '</div>'
+            );
+          }).join('')
+        : '';
+    }
   }
 
   function renderStudioAndSkillsTab() {
@@ -1111,11 +1191,18 @@
       U().showToast('Project removed');
     });
 
-    // Reviews form & delete
+    // Reviews form, edit/reply & delete
+    document.getElementById('rev-reset-btn').addEventListener('click', function () {
+      resetReviewForm(null, null);
+    });
+
     document.getElementById('cms-review-form').addEventListener('submit', async function (e) {
       e.preventDefault();
+      const replyText = document.getElementById('rev-reply').value.trim();
+      const studioName = (state.data.studio && state.data.studio.studio && state.data.studio.studio.name) || 'HAUNTOR WORKS';
+      const existing = Number.isInteger(state.reviewEditingIdx) ? state.data.reviews.reviews[state.reviewEditingIdx] : null;
       const review = {
-        id: 'rev-' + Date.now(),
+        id: (existing && existing.id) || ('rev-' + Date.now()),
         productId: document.getElementById('rev-product').value,
         reviewerName: document.getElementById('rev-author').value.trim(),
         rating: Number(document.getElementById('rev-rating').value),
@@ -1124,20 +1211,67 @@
         date: document.getElementById('rev-date').value || new Date().toISOString().slice(0, 10)
       };
       if (!review.reviewerName || !review.title || !review.description) return;
-      state.data.reviews.reviews.unshift(review);
-      await persistBundle([{ path: 'data/reviews.json', content: JSON.stringify(state.data.reviews, null, 2) + '\n' }], 'Add review for ' + review.productId);
-      this.reset();
+      if (replyText) {
+        review.adminReply = replyText;
+        review.adminReplyAuthor = studioName;
+        review.adminReplyDate = (existing && existing.adminReply === replyText && existing.adminReplyDate)
+          ? existing.adminReplyDate
+          : new Date().toISOString().slice(0, 10);
+      }
+
+      if (existing) {
+        state.data.reviews.reviews[state.reviewEditingIdx] = review;
+      } else {
+        state.data.reviews.reviews.unshift(review);
+      }
+
+      await persistBundle([{ path: 'data/reviews.json', content: JSON.stringify(state.data.reviews, null, 2) + '\n' }], (existing ? 'Update/reply review for ' : 'Add review for ') + review.productId);
+      resetReviewForm(null, null);
       renderReviewsTab();
-      U().showToast('Review added');
+      U().showToast(existing ? 'Review updated' : 'Review added');
     });
 
     document.getElementById('cms-reviews-list').addEventListener('click', async function (e) {
+      const editBtn = e.target.closest('[data-edit-review]');
+      if (editBtn) {
+        const idx = Number(editBtn.getAttribute('data-edit-review'));
+        const rev = state.data.reviews.reviews[idx];
+        if (rev) resetReviewForm(rev, idx);
+        return;
+      }
       const btn = e.target.closest('[data-del-review]');
       if (!btn) return;
-      state.data.reviews.reviews.splice(Number(btn.getAttribute('data-del-review')), 1);
+      const idx = Number(btn.getAttribute('data-del-review'));
+      state.data.reviews.reviews.splice(idx, 1);
+      if (state.reviewEditingIdx === idx) resetReviewForm(null, null);
       await persistBundle([{ path: 'data/reviews.json', content: JSON.stringify(state.data.reviews, null, 2) + '\n' }], 'Remove review entry');
       renderReviewsTab();
       U().showToast('Review removed');
+    });
+
+    document.getElementById('cms-local-reviews-wrap').addEventListener('click', async function (e) {
+      const promoteBtn = e.target.closest('[data-promote-local]');
+      const discardBtn = e.target.closest('[data-discard-local]');
+      const target = promoteBtn || discardBtn;
+      if (!target) return;
+      const raw = target.getAttribute(promoteBtn ? 'data-promote-local' : 'data-discard-local');
+      const parts = raw.split(':');
+      const storageKey = decodeURIComponent(parts[0]);
+      const localIdx = Number(parts[1]);
+      const arr = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
+      const item = arr[localIdx];
+      if (!item) return;
+
+      if (promoteBtn) {
+        state.data.reviews.reviews.unshift(item);
+        await persistBundle([{ path: 'data/reviews.json', content: JSON.stringify(state.data.reviews, null, 2) + '\n' }], 'Publish browser review for ' + item.productId);
+      }
+      arr.splice(localIdx, 1);
+      if (arr.length) window.localStorage.setItem(storageKey, JSON.stringify(arr));
+      else window.localStorage.removeItem(storageKey);
+
+      renderReviewsTab();
+      U().showToast(promoteBtn ? 'Review published to site' : 'Local review discarded');
     });
 
     // Studio config & Skills forms

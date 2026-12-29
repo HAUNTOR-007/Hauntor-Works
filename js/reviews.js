@@ -235,6 +235,16 @@
             '</div>' +
             '<h3 class="review-card__title">' + U.escapeHtml(rev.title) + '</h3>' +
             '<p class="review-card__body">' + U.escapeHtml(rev.description) + '</p>' +
+            (rev.adminReply
+              ? '<div class="review-reply">' +
+                  '<div class="review-reply__header">' +
+                    '<span class="review-reply__author">' + U.escapeHtml(rev.adminReplyAuthor || 'HAUNTOR WORKS') + '</span>' +
+                    '<span class="badge">Reply</span>' +
+                    (rev.adminReplyDate ? '<span class="review-card__date">' + U.formatDate(rev.adminReplyDate) + '</span>' : '') +
+                  '</div>' +
+                  '<p class="review-reply__body">' + U.escapeHtml(rev.adminReply) + '</p>' +
+                '</div>'
+              : '') +
           '</article>'
         );
       }).join('');

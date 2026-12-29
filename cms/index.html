@@ -461,10 +461,10 @@
           </div>
         </div>
 
-        <!-- TAB 4: Manual Reviews Curator -->
+        <!-- TAB 4: Reviews Manager & Admin Replies -->
         <div id="tab-reviews" class="surface-card cms-panel" style="display:none;">
-          <h2 style="margin:0 0 0.5rem;font-family:var(--font-display);font-size:1.35rem;">Curate Public Product Reviews</h2>
-          <p style="margin:0 0 1.25rem;font-size:0.88rem;color:var(--text-secondary);">Add verified reviews received through your Google Form into <code>data/reviews.json</code> or remove template entries.</p>
+          <h2 style="margin:0 0 0.5rem;font-family:var(--font-display);font-size:1.35rem;">Manage &amp; Reply to Reviews</h2>
+          <p style="margin:0 0 1.25rem;font-size:0.88rem;color:var(--text-secondary);">Add, edit, reply to as administrator, or delete reviews in <code>data/reviews.json</code>.</p>
           <div class="grid-2">
             <form id="cms-review-form" class="form-grid" novalidate>
               <div class="form-field">
@@ -498,10 +498,18 @@
                 <textarea id="rev-body" class="textarea-control" rows="3" required></textarea>
               </div>
               <div class="form-field form-field--full">
-                <button type="submit" class="btn btn--primary">Publish Review Entry</button>
+                <label class="form-label" for="rev-reply">Administrator Reply (HAUNTOR WORKS)</label>
+                <textarea id="rev-reply" class="textarea-control" rows="2" placeholder="Optional official reply shown beneath this review..."></textarea>
+              </div>
+              <div class="form-field form-field--full" style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+                <button type="submit" id="rev-submit-btn" class="btn btn--primary">Publish Review Entry</button>
+                <button type="button" id="rev-reset-btn" class="btn btn--ghost" style="display:none;">Cancel Edit</button>
               </div>
             </form>
-            <div id="cms-reviews-list" style="display:grid;gap:0.75rem;align-content:start;"></div>
+            <div style="display:grid;gap:1rem;align-content:start;">
+              <div id="cms-reviews-list" style="display:grid;gap:0.75rem;align-content:start;"></div>
+              <div id="cms-local-reviews-wrap" style="display:grid;gap:0.65rem;align-content:start;"></div>
+            </div>
           </div>
         </div>
 
