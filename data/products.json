@@ -156,6 +156,83 @@
       "downloadUrl": "assets/apps/pop-cat-icons.zip",
       "githubUrl": "",
       "documentationUrl": ""
+    },
+    {
+      "id": "ai-project-documentation",
+      "name": "AI Project Documentation (5-File Blueprint)",
+      "shortDescription": "Main 5-file PDF you should give to AI first before prompting to build anything. Must-use guide for developers and vibe coders.",
+      "fullDescription": "AI Project Documentation is a main 5-file project specification PDF that you should give to your AI coding assistant first—before giving any prompt to make or modify anything. Built for structured, error-free builds, this 5-file pack (01. REQUIREMENTS.md, 02. TECH_STACK.md, 03. WORKFLOW.md, 04. PROJECT_STRUCTURE.md, and 05. DEVELOPMENT_RULES.md) ensures AI understands your vision, locked tech stack, workflows, folder layout, and strict rules upfront. Essential blueprint that developers and vibe coders must use before starting any AI-assisted project.",
+      "category": "Developer Tools",
+      "version": "1.0",
+      "fileSize": "502.7 KB",
+      "fileFormat": "PDF",
+      "sha256": "",
+      "supportedOS": [
+        "All Platforms (PDF)",
+        "Developers & Vibe Coders"
+      ],
+      "releaseDate": "2026-12-31",
+      "status": "available",
+      "featured": false,
+      "newRelease": true,
+      "isTemplatePlaceholder": false,
+      "logo": "assets/products/ai-doc-logo.png",
+      "thumbnail": "assets/products/ai-doc-cover.png",
+      "screenshots": [
+        {
+          "src": "assets/products/ai-doc-cover.png",
+          "caption": "Main 5-File Pre-Prompt PDF Blueprint — Developers & Vibe Coders Must Use"
+        }
+      ],
+      "features": [
+        {
+          "title": "Give to AI First Before Any Prompt",
+          "description": "Designed to be shared with your AI assistant before writing code or prompting any feature so it never guesses scope or breaks architecture."
+        },
+        {
+          "title": "Must Use for Developers & Vibe Coders",
+          "description": "Essential for software developers, vibe coders, and AI-assisted builders who want reliable, structured results from the very first prompt."
+        },
+        {
+          "title": "01. REQUIREMENTS.md & 02. TECH_STACK.md",
+          "description": "Locks project goals, user roles, core features, acceptance criteria, languages, frameworks, and restricted dependencies upfront."
+        },
+        {
+          "title": "03. WORKFLOW.md & 04. PROJECT_STRUCTURE.md",
+          "description": "Maps end-to-end user journeys, error handling, folder hierarchy, file responsibilities, and strict naming conventions."
+        },
+        {
+          "title": "05. DEVELOPMENT_RULES.md",
+          "description": "Enforces coding standards, security practices, UI/UX rules, and step-by-step AI development and verification instructions."
+        }
+      ],
+      "systemRequirements": {
+        "minimum": [
+          "Any PDF reader (Chrome, Edge, Safari, Adobe Reader, Mobile)",
+          "Target Audience: Developers & Vibe Coders building with AI assistants"
+        ],
+        "recommended": [
+          "Provide all 5 specification templates to your AI assistant before giving your main build prompt"
+        ]
+      },
+      "installationInstructions": [
+        "Click Download PDF (502.7 KB) to download hw-ai-project-documentation.pdf.",
+        "Fill in your project details across the 5 core specification files (REQUIREMENTS.md, TECH_STACK.md, WORKFLOW.md, PROJECT_STRUCTURE.md, DEVELOPMENT_RULES.md).",
+        "Give this documentation to your AI coding assistant first before giving your prompt to build or modify anything.",
+        "Developers and vibe coders should use it on every new build to keep requirements, stack, workflow, and structure locked cleanly."
+      ],
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-31",
+          "changes": [
+            "Published the HW — HAUNTOR WORKS 5-file AI Project Documentation PDF blueprint for developers and vibe coders."
+          ]
+        }
+      ],
+      "downloadUrl": "assets/documents/hw-ai-project-documentation.pdf",
+      "githubUrl": "",
+      "documentationUrl": ""
     }
   ]
 }
